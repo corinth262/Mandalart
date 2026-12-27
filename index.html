@@ -49,6 +49,7 @@
 
     html, body {
       height: 100%;
+      overflow-x: clip;
       background-color: var(--bg-page);
       color: var(--text-primary);
       font-family: var(--font-sans);
@@ -1038,10 +1039,12 @@
     .legend-swatch.daily { background: #3b82f6; }
 
     .calendar-detail-panel {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  max-width: 100%;
+}
 
     .calendar-group {
       display: flex;
