@@ -58,10 +58,12 @@
     }
 
     .app-shell {
-      min-height: 100%;
-      display: flex;
-      flex-direction: column;
-    }
+  min-height: 100%;
+  width: 100%;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+}
 
     /* Passcode Overlay */
     .auth-overlay {
@@ -1101,7 +1103,12 @@
 .cal-swipe-viewport {
   overflow: hidden;
   width: 100%;
+  max-width: 100%;
   touch-action: pan-y;
+}
+    .calendar-layout > * {
+  min-width: 0;
+  max-width: 100%;
 }
 .cal-swipe-track {
   display: flex;
