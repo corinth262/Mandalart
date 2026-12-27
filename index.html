@@ -1,0 +1,4432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#1e293b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Mandalart">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <title>2027 Mandalart</title>
+  <style>
+    :root {
+      --bg-page: #f4f6f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #eef1f6;
+      --text-primary: #141923;
+      --text-secondary: #5a6477;
+      --text-muted: #8a94a6;
+      --border-light: #e2e7f0;
+      --border-strong: #cbd3e1;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff4ff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --status-not-started: #94a3b8;
+      --status-active: #2563eb;
+      --status-completed: #10b981;
+      --status-paused: #f59e0b;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(20, 25, 35, 0.05);
+      --shadow-md: 0 4px 12px rgba(20, 25, 35, 0.08);
+      --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.18);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.4;
+    }
+
+    .app-shell {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Passcode Overlay */
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .auth-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .auth-card h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .auth-card p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .auth-error {
+      font-size: 0.82rem;
+      color: #b91c1c;
+      background: var(--danger-soft);
+      border: 1px solid #fecaca;
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+
+    /* Header & Top Navigation */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-light);
+      padding: 12px 16px;
+    }
+
+    .top-bar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #1e293b 0%, #3b82f6 100%);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      padding: 5px;
+      flex-shrink: 0;
+    }
+
+    .brand-mark span {
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 1px;
+    }
+
+    .brand-mark span:nth-child(5) {
+      background: #fbbf24;
+    }
+
+    .brand-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    /* Segmented View Toggle */
+    .segmented-toggle {
+      display: inline-flex;
+      background-color: var(--bg-subtle);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border-light);
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn.active {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .seg-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .seg-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      line-height: 1;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .seg-btn.active .seg-badge {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Main Content Container */
+    .main-content {
+      flex: 1;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Quick Filters Bar */
+    .filters-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .filter-pill {
+      appearance: none;
+      border: 1px solid var(--border-light);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .filter-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .filter-pill.active {
+      background: var(--text-primary);
+      border-color: var(--text-primary);
+      color: #ffffff;
+    }
+
+    .filter-count {
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .filter-pill.active .filter-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    /* Loading & Error States */
+    .state-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 64px 20px;
+      text-align: center;
+      color: var(--text-secondary);
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid var(--border-light);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .error-card {
+      background: var(--bg-surface);
+      border: 1px solid #fecaca;
+      border-radius: var(--radius-md);
+      padding: 20px;
+      max-width: 420px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .error-card h2 {
+      font-size: 1rem;
+      color: #b91c1c;
+      margin-bottom: 6px;
+    }
+
+    .error-card p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .error-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      appearance: none;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background-color 0.14s ease, opacity 0.14s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.14s ease;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-subtle);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Breadcrumb Bar (Focus 3x3) */
+    .breadcrumb-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .breadcrumbs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      min-width: 0;
+    }
+
+    .crumb-link {
+      appearance: none;
+      border: none;
+      background: none;
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+
+    .crumb-link:hover {
+      background: var(--accent-soft);
+    }
+
+    .crumb-current {
+      color: var(--text-primary);
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .crumb-sep {
+      color: var(--text-muted);
+    }
+
+    .back-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .back-btn:hover {
+      background: var(--bg-subtle);
+    }
+
+    /* Focus 3x3 Grid */
+    .focus-container {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .focus-hint {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 12px;
+    }
+
+    .focus-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .focus-tile {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+      overflow: hidden;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .focus-tile:active {
+      transform: scale(0.97);
+    }
+
+    .focus-tile:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .focus-tile.is-center {
+      background: #141923;
+      color: #ffffff;
+      border-color: #141923;
+      box-shadow: var(--shadow-md);
+    }
+
+    .focus-tile.is-center-pillar {
+      background: var(--tile-color, #2563eb);
+      color: #ffffff;
+      border-color: var(--tile-color, #2563eb);
+    }
+
+    .focus-tile.is-pillar {
+      border-top: 4px solid var(--tile-color, #2563eb);
+    }
+
+    .focus-tile.is-empty {
+      background: #fafbfd;
+      border-style: dashed;
+      border-color: var(--border-strong);
+    }
+
+    .focus-tile.is-focused {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2), var(--shadow-sm);
+    }
+
+    .tile-focus-badge {
+      position: absolute;
+      bottom: 7px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .tile-edit-btn {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 26px;
+      height: 26px;
+      border: none;
+      border-radius: 6px;
+      background: rgba(20, 25, 35, 0.06);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .tile-edit-btn:hover {
+      background: rgba(20, 25, 35, 0.14);
+      color: var(--text-primary);
+    }
+
+    .is-center .tile-edit-btn,
+    .is-center-pillar .tile-edit-btn {
+      background: rgba(255, 255, 255, 0.18);
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .is-center .tile-edit-btn:hover,
+    .is-center-pillar .tile-edit-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .tile-status-dot {
+      position: absolute;
+      top: 9px;
+      left: 9px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--status-not-started);
+    }
+
+    .tile-status-dot.active { background: var(--status-active); }
+    .tile-status-dot.completed { background: var(--status-completed); }
+    .tile-status-dot.paused { background: var(--status-paused); }
+
+    .is-center .tile-status-dot,
+    .is-center-pillar .tile-status-dot {
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.65);
+    }
+
+    .tile-title {
+      font-size: clamp(0.76rem, 2.8vw, 0.95rem);
+      font-weight: 600;
+      line-height: 1.28;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+      padding: 0 4px;
+    }
+
+    .is-center .tile-title,
+    .is-center-pillar .tile-title {
+      font-weight: 700;
+      font-size: clamp(0.84rem, 3.1vw, 1.05rem);
+    }
+
+    .tile-placeholder {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .tile-progress {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(20, 25, 35, 0.1);
+      overflow: hidden;
+    }
+
+    .is-center-pillar .progress-track {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--tile-color, var(--accent));
+      transition: width 0.25s ease;
+    }
+
+    .is-center-pillar .progress-fill {
+      background: #ffffff;
+    }
+
+    .progress-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .is-center-pillar .progress-label {
+      color: rgba(255, 255, 255, 0.95);
+    }
+
+    /* Overview 9x9 Grid */
+    .overview-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 8px;
+    }
+
+    .overview-board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      min-width: 780px;
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .mini-grid {
+      background: var(--bg-surface);
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 5px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .mini-grid:hover {
+      border-color: var(--grid-color, var(--border-strong));
+      box-shadow: var(--shadow-md);
+    }
+
+    .mini-grid.is-main-board {
+      border-color: #141923;
+      background: #f8fafc;
+    }
+
+    .mini-grid.is-pillar-board {
+      border-color: var(--grid-color, var(--border-light));
+    }
+
+    .mini-tile {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 5px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-surface);
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .mini-tile:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-subtle);
+    }
+
+    .mini-tile.is-main-goal {
+      background: #141923;
+      color: #ffffff;
+      border-color: #141923;
+      font-weight: 700;
+    }
+
+    .mini-tile.is-pillar-tile {
+      background: var(--tile-color, #2563eb);
+      color: #ffffff;
+      border-color: var(--tile-color, #2563eb);
+      font-weight: 700;
+    }
+
+    .mini-tile.is-empty {
+      background: #f9fafc;
+      color: var(--text-muted);
+    }
+
+    .mini-tile.is-focused {
+      border-color: #f59e0b;
+      background: #fffbeb;
+    }
+
+    .mini-tile-title {
+      font-size: 0.62rem;
+      line-height: 1.18;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    .mini-status-dot {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--status-not-started);
+    }
+
+    .mini-status-dot.active { background: var(--status-active); }
+    .mini-status-dot.completed { background: var(--status-completed); }
+    .mini-status-dot.paused { background: var(--status-paused); }
+
+    .mini-focus-badge {
+      position: absolute;
+      top: 2px;
+      right: 3px;
+      font-size: 0.56rem;
+      line-height: 1;
+      color: #d97706;
+      font-weight: 700;
+    }
+
+    .mini-pillar-badge {
+      display: inline-block;
+      margin-top: 2px;
+      padding: 1px 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+      font-size: 0.52rem;
+      font-weight: 700;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mini-pillar-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .mini-pillar-bar > span {
+      display: block;
+      height: 100%;
+      background: #ffffff;
+    }
+
+    .overview-hint {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* Calendar View */
+    .calendar-view {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .calendar-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .calendar-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .calendar-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .calendar-month-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .calendar-nav-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .cal-nav-btn {
+      appearance: none;
+      border: 1px solid var(--border-light);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      min-width: 30px;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .cal-nav-btn:hover {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .calendar-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .calendar-weekday {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      padding: 2px 0;
+    }
+
+    .calendar-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .cal-day {
+      appearance: none;
+      border: 1px solid transparent;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-family: inherit;
+      border-radius: 9px;
+      min-height: 48px;
+      padding: 5px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .cal-day:hover {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .cal-day.is-today {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .cal-day.is-selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cal-day-num {
+      font-size: 0.8rem;
+      font-weight: 700;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cal-day-count {
+      font-size: 0.62rem;
+      font-weight: 700;
+      line-height: 1;
+      padding: 2px 5px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.12);
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cal-day.is-selected .cal-day-count {
+      background: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+
+    .cal-day-count.has-scheduled {
+      background: rgba(245, 158, 11, 0.18);
+      color: #b45309;
+    }
+
+    .cal-day.is-selected .cal-day-count.has-scheduled {
+      background: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+
+    .calendar-legend {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .legend-swatch.scheduled { background: #f59e0b; }
+    .legend-swatch.daily { background: #3b82f6; }
+
+    .calendar-detail-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .calendar-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .calendar-group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .calendar-group-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .action-card.is-done-today {
+      opacity: 0.78;
+    }
+
+    .action-card.is-done-today .action-card-title {
+      text-decoration: line-through;
+      color: var(--text-secondary);
+    }
+
+    .cal-done-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-size: 0.76rem;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .cal-done-toggle:hover:not(.is-checked):not(.is-saving) {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .cal-done-toggle.is-checked {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+      cursor: default;
+    }
+
+    .cal-done-toggle.is-saving {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .cal-done-checkbox {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--success);
+      cursor: inherit;
+      margin: 0;
+      flex-shrink: 0;
+    }
+
+    .pill-badge.done-today {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    /* Filtered List View */
+    .filtered-view,
+    .review-view {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .section-subtitle {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Today on Phone Agenda Card */
+    .agenda-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .agenda-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .agenda-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .agenda-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .agenda-refresh-btn {
+      appearance: none;
+      border: 1px solid var(--border-light);
+      background: var(--bg-page);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .agenda-refresh-btn:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .agenda-refresh-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .agenda-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .agenda-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .agenda-section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .agenda-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .agenda-item {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text-primary);
+      padding: 5px 8px;
+      border-radius: 7px;
+      background: var(--bg-page);
+      transition: opacity 0.16s ease;
+    }
+
+    .agenda-item.is-task {
+      align-items: center;
+      padding: 6px 8px;
+    }
+
+    .agenda-item.is-completing {
+      opacity: 0.55;
+    }
+
+    .agenda-item.is-completing .agenda-item-text {
+      text-decoration: line-through;
+    }
+
+    .agenda-time {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .agenda-task-check {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--success);
+      cursor: pointer;
+      flex-shrink: 0;
+      margin: 0;
+    }
+
+    .agenda-task-check:disabled {
+      cursor: wait;
+    }
+
+    .agenda-task-label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .agenda-item-text {
+      min-width: 0;
+      word-break: break-word;
+    }
+
+    .agenda-due {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-left: auto;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .agenda-empty {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding: 4px 2px;
+    }
+
+    .agenda-error {
+      font-size: 0.8rem;
+      color: #b91c1c;
+      background: var(--danger-soft);
+      border: 1px solid #fecaca;
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+
+    .action-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .action-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-left: 4px solid var(--tile-color, var(--accent));
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+
+    .action-card.is-clickable {
+      cursor: pointer;
+    }
+
+    .action-card.is-clickable:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+      border-left-color: var(--tile-color, var(--accent));
+    }
+
+    .action-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .action-card-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      letter-spacing: 0.01em;
+    }
+
+    .pill-badge.pillar {
+      background: var(--tile-color, var(--accent));
+      color: #ffffff;
+    }
+
+    .pill-badge.focus {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .pill-badge.status-active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .pill-badge.status-completed {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .pill-badge.status-paused {
+      background: #fffbeb;
+      color: #b45309;
+    }
+
+    .action-card-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .action-card-metric {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .action-card-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-top: 2px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-page);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .action-card-meta strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .action-card-footer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-state {
+      background: var(--bg-surface);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    /* Weekly Review Form Inside Card */
+    .checkin-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .checkin-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .checkin-select {
+      font-family: inherit;
+      font-size: 0.84rem;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      min-width: 132px;
+    }
+
+    .checkin-note {
+      flex: 1;
+      min-width: 180px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .checkin-meta {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .recent-logs {
+      margin-top: 24px;
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .log-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.83rem;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .log-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .log-item-time {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .log-item-note {
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+    }
+
+    /* Slide-Out Cell Editor (Bottom Sheet on Mobile / Side Drawer on Desktop) */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer-panel {
+      width: 100%;
+      max-width: 540px;
+      max-height: 92vh;
+      background: var(--bg-surface);
+      border-radius: 18px 18px 0 0;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      transform: translateY(100%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+
+    .drawer-backdrop.open .drawer-panel {
+      transform: translateY(0);
+    }
+
+    .drawer-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      margin: 10px auto 0;
+      flex-shrink: 0;
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px 12px;
+      border-bottom: 1px solid var(--border-light);
+      flex-shrink: 0;
+    }
+
+    .drawer-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .drawer-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .drawer-close {
+      appearance: none;
+      border: none;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .drawer-close:hover {
+      background: var(--border-light);
+      color: var(--text-primary);
+    }
+
+    .drawer-body {
+      padding: 16px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .form-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .form-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .char-counter {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.92rem;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus,
+    .checkin-select:focus,
+    .checkin-note:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .form-input:disabled,
+    .form-range:disabled {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    .form-textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .form-helper {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      background: var(--bg-page);
+      cursor: pointer;
+    }
+
+    .toggle-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toggle-checkbox {
+      width: 42px;
+      height: 24px;
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--border-strong);
+      border-radius: 999px;
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.18s ease;
+    }
+
+    .toggle-checkbox::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.18s ease;
+    }
+
+    .toggle-checkbox:checked {
+      background: #f59e0b;
+    }
+
+    .toggle-checkbox:checked::after {
+      transform: translateX(18px);
+    }
+
+    .toggle-checkbox:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .progress-control {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .form-range {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .progress-num {
+      width: 72px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Quick Actions inside Drawer */
+    .quick-actions-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .quick-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .quick-actions-row .btn-secondary {
+      flex: 1;
+      min-width: 140px;
+      justify-content: center;
+      font-size: 0.82rem;
+      padding: 8px 10px;
+    }
+
+    .calendar-scheduler-panel {
+      background: var(--bg-page);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .calendar-check-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .calendar-check-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .calendar-action-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .drawer-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 20px 16px;
+      border-top: 1px solid var(--border-light);
+      background: var(--bg-surface);
+      flex-shrink: 0;
+    }
+
+    .drawer-footer-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      width: calc(100% - 32px);
+      max-width: 420px;
+    }
+
+    .toast {
+      background: #141923;
+      color: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 500;
+      padding: 10px 16px;
+      border-radius: 10px;
+      box-shadow: var(--shadow-lg);
+      pointer-events: auto;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      max-width: 100%;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.success {
+      background: #065f46;
+    }
+
+    .toast.error {
+      background: #991b1b;
+    }
+
+    .toast-message {
+      text-align: left;
+      word-break: break-word;
+    }
+
+    .toast-action-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.14s ease;
+    }
+
+    .toast-action-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .toast-action-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Desktop Side Drawer Layout */
+    @media (min-width: 640px) {
+      .top-bar {
+        padding: 14px 24px;
+      }
+
+      .main-content {
+        padding: 24px;
+      }
+
+      .focus-grid {
+        gap: 14px;
+      }
+
+      .focus-tile {
+        padding: 14px;
+      }
+
+      .agenda-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .cal-day {
+        min-height: 54px;
+      }
+
+      .drawer-backdrop {
+        align-items: stretch;
+        justify-content: flex-end;
+      }
+
+      .drawer-panel {
+        max-width: 430px;
+        height: 100%;
+        max-height: 100%;
+        border-radius: 0;
+        transform: translateX(100%);
+      }
+
+      .drawer-backdrop.open .drawer-panel {
+        transform: translateX(0);
+      }
+
+      .drawer-handle {
+        display: none;
+      }
+    }
+
+    @media (min-width: 900px) {
+      .overview-board {
+        min-width: 0;
+      }
+
+      .overview-hint {
+        display: none;
+      }
+
+      .calendar-layout {
+        grid-template-columns: 370px 1fr;
+        gap: 20px;
+      }
+
+      .calendar-card {
+        position: sticky;
+        top: 84px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Passcode Prompt (saved locally on device) -->
+  <div id="auth-overlay" class="auth-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <form id="auth-form" class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+          <span></span><span></span><span></span>
+          <span></span><span></span><span></span>
+        </div>
+        <h2 id="auth-title">Unlock 2027 Mandalart</h2>
+      </div>
+      <p>Enter your passcode to connect to your private Google Sheet backend. It stays saved on this device.</p>
+      <div id="auth-error" class="auth-error hidden"></div>
+      <input type="password" id="auth-passcode" class="form-input" placeholder="Passcode" autocomplete="current-password" required>
+      <button type="submit" class="btn-primary" id="auth-submit">Unlock</button>
+    </form>
+  </div>
+
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="top-bar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+          </div>
+          <h1 class="brand-title" id="app-title">2027 Mandalart</h1>
+        </div>
+
+        <div class="header-actions">
+          <nav class="segmented-toggle" role="tablist" aria-label="View mode">
+            <button type="button" class="seg-btn active" id="btn-calendar" role="tab" aria-selected="true">Calendar <span class="seg-badge hidden" id="calendar-today-badge">0</span></button>
+            <button type="button" class="seg-btn" id="btn-focus" role="tab" aria-selected="false">3x3</button>
+            <button type="button" class="seg-btn" id="btn-overview" role="tab" aria-selected="false">9x9</button>
+            <button type="button" class="seg-btn" id="btn-review" role="tab" aria-selected="false">Weekly Review</button>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Quick Filters Bar -->
+      <div id="filters-bar" class="filters-bar hidden" role="group" aria-label="Action filters">
+        <button type="button" class="filter-pill active" data-filter="All">All</button>
+        <button type="button" class="filter-pill" data-filter="Active Focus">Active Focus</button>
+        <button type="button" class="filter-pill" data-filter="Daily Habits">Daily Habits</button>
+        <button type="button" class="filter-pill" data-filter="Active">Active</button>
+        <button type="button" class="filter-pill" data-filter="Completed">Completed</button>
+        <button type="button" class="filter-pill" data-filter="Not Started">Not Started</button>
+      </div>
+
+      <!-- Loading State -->
+      <div id="loading-state" class="state-panel" role="status" aria-live="polite">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>Loading your 2027 Mandalart...</p>
+      </div>
+
+      <!-- Error State -->
+      <div id="error-state" class="state-panel hidden">
+        <div class="error-card">
+          <h2>Could not load board data</h2>
+          <p id="error-message">Something went wrong while contacting the spreadsheet.</p>
+          <div class="error-actions">
+            <button type="button" class="btn-primary" id="btn-retry">Retry</button>
+            <button type="button" class="btn-secondary" id="btn-change-passcode">Change Passcode</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Focus 3x3 View -->
+      <section id="focus-view" class="focus-container hidden" aria-label="Focus 3x3 view">
+        <div class="breadcrumb-bar">
+          <div class="breadcrumbs" id="breadcrumbs"></div>
+          <button type="button" class="back-btn hidden" id="btn-back-center">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+            Main Board
+          </button>
+        </div>
+        <div class="focus-grid" id="focus-grid"></div>
+        <p class="focus-hint" id="focus-hint">Tap a Pillar tile to view its 3x3 sub-grid, or tap the edit icon to edit details.</p>
+      </section>
+
+      <!-- Overview 9x9 View -->
+      <section id="overview-view" class="hidden" aria-label="Overview 9x9 view">
+        <div class="overview-scroll">
+          <div class="overview-board" id="overview-board"></div>
+        </div>
+        <p class="overview-hint">Scroll horizontally to explore all 9 grids. Tap any grid to zoom into 3x3.</p>
+      </section>
+
+      <!-- Calendar View -->
+      <section id="calendar-view" class="calendar-view hidden" aria-label="Calendar view">
+        <div class="calendar-layout">
+          <div class="calendar-card">
+            <div class="calendar-toolbar">
+              <h2 class="calendar-month-title" id="cal-month-title">Dec 27, 2026 – Jan 2, 2027</h2>
+              <div class="calendar-nav-group">
+                <button type="button" class="cal-nav-btn" id="btn-cal-prev" aria-label="Previous week">&lsaquo;</button>
+                <button type="button" class="cal-nav-btn" id="btn-cal-today">Today</button>
+                <button type="button" class="cal-nav-btn" id="btn-cal-next" aria-label="Next week">&rsaquo;</button>
+              </div>
+            </div>
+            <div class="calendar-weekdays" aria-hidden="true">
+              <span class="calendar-weekday">Sun</span>
+              <span class="calendar-weekday">Mon</span>
+              <span class="calendar-weekday">Tue</span>
+              <span class="calendar-weekday">Wed</span>
+              <span class="calendar-weekday">Thu</span>
+              <span class="calendar-weekday">Fri</span>
+              <span class="calendar-weekday">Sat</span>
+            </div>
+            <div class="calendar-days" id="calendar-days-grid" role="grid" aria-label="Weekly schedule"></div>
+            <div class="calendar-legend">
+              <span class="legend-item"><span class="legend-swatch scheduled"></span>Scheduled cue</span>
+              <span class="legend-item"><span class="legend-swatch daily"></span>Daily only</span>
+            </div>
+          </div>
+
+          <div class="calendar-detail-panel">
+            <div class="section-header" style="margin-bottom: 0;">
+              <div>
+                <h2 class="section-title" id="cal-selected-title">Today</h2>
+                <p class="section-subtitle" id="cal-selected-subtitle">Actions due from your Mandalart cadence and trigger cues.</p>
+              </div>
+              <span class="pill-badge status-active" id="cal-selected-count">0 Actions</span>
+            </div>
+            <div id="cal-selected-actions" class="calendar-detail-panel"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Filtered Actions List View -->
+      <section id="filtered-view" class="filtered-view hidden" aria-label="Filtered actions">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" id="filtered-title">Filtered Actions</h2>
+            <p class="section-subtitle" id="filtered-subtitle">Tap any action to edit its details or update progress.</p>
+          </div>
+          <button type="button" class="btn-secondary" id="btn-clear-filter">Back to Grid</button>
+        </div>
+
+        <!-- Compact Today on Phone Agenda Card (shown on Active Focus) -->
+        <div id="today-agenda-card" class="agenda-card hidden" aria-live="polite">
+          <div class="agenda-header">
+            <div class="agenda-title-group">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                <line x1="12" y1="18" x2="12.01" y2="18"></line>
+              </svg>
+              <h3 class="agenda-title">Today on Phone</h3>
+            </div>
+            <button type="button" class="agenda-refresh-btn" id="btn-refresh-agenda" aria-label="Refresh today's agenda">
+              Refresh
+            </button>
+          </div>
+          <div id="agenda-body">
+            <p class="agenda-empty">Loading today's events and open tasks...</p>
+          </div>
+        </div>
+
+        <div class="action-list" id="filtered-list"></div>
+      </section>
+
+      <!-- Weekly Review Mode -->
+      <section id="review-view" class="review-view hidden" aria-label="Weekly Review mode">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Weekly Review</h2>
+            <p class="section-subtitle">Log quick check-ins and status updates for your Active actions.</p>
+          </div>
+          <span class="pill-badge status-active" id="review-count-badge">0 Active</span>
+        </div>
+        <div class="action-list" id="review-list"></div>
+
+        <div class="recent-logs">
+          <h3 class="section-title">Recent Check-Ins</h3>
+          <div class="log-list" id="recent-log-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Slide-Out Cell Editor (Bottom Sheet on Mobile / Side Drawer on Desktop) -->
+  <div id="editor-drawer" class="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true">
+    <div class="drawer-panel">
+      <div class="drawer-handle" aria-hidden="true"></div>
+      <div class="drawer-header">
+        <div>
+          <span class="drawer-badge" id="drawer-badge">Cell</span>
+          <h2 class="drawer-title" id="drawer-title">Edit Cell</h2>
+        </div>
+        <button type="button" class="drawer-close" id="drawer-close" aria-label="Close editor">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="editor-form" class="drawer-body" novalidate>
+        <div class="form-group">
+          <div class="form-label-row">
+            <label class="form-label" for="edit-title">Title</label>
+            <span class="char-counter" id="title-counter">0 / 35</span>
+          </div>
+          <input type="text" id="edit-title" class="form-input" maxlength="50" placeholder="Short goal or action title">
+          <span class="form-helper">Keep tile label short: 2–5 words</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="edit-metric">Target Metric</label>
+          <input type="text" id="edit-metric" class="form-input" placeholder="Verb + Metric + Cadence (e.g., Read 20 pages daily)">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="edit-cadence">Cadence</label>
+            <select id="edit-cadence" class="form-select">
+              <option value="Daily">Daily</option>
+              <option value="Weekly">Weekly</option>
+              <option value="Monthly">Monthly</option>
+              <option value="Quarterly">Quarterly</option>
+              <option value="One-Time">One-Time</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="edit-status">Status</label>
+            <select id="edit-status" class="form-select">
+              <option value="Not Started">Not Started</option>
+              <option value="Active">Active</option>
+              <option value="Completed">Completed</option>
+              <option value="Paused">Paused</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="toggle-row" for="edit-active-focus">
+          <div class="toggle-text">
+            <span class="form-label">Active Focus</span>
+            <span class="form-helper">Surface this tile in your Active Focus view.</span>
+          </div>
+          <input type="checkbox" id="edit-active-focus" class="toggle-checkbox">
+        </label>
+
+        <div class="form-group">
+          <label class="form-label" for="edit-trigger-cue">Trigger Cue</label>
+          <input type="text" id="edit-trigger-cue" class="form-input" placeholder="Short habit cue or time anchor (e.g., After morning coffee)">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="edit-next-micro-step">Next Micro-Step</label>
+          <input type="text" id="edit-next-micro-step" class="form-input" placeholder="Smallest concrete first step to get started">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="edit-progress-range">Progress (%)</label>
+          <div class="progress-control">
+            <input type="range" id="edit-progress-range" class="form-range" min="0" max="100" step="1" value="0">
+            <input type="number" id="edit-progress-num" class="form-input progress-num" min="0" max="100" step="1" value="0" aria-label="Progress percentage">
+          </div>
+          <span class="form-helper" id="progress-helper">Drag slider or enter 0–100.</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="edit-notes">Notes</label>
+          <textarea id="edit-notes" class="form-textarea" placeholder="Rules, obstacles, links, or next micro-step..."></textarea>
+        </div>
+
+        <!-- Quick Actions: Send to Tasks & Add to Calendar -->
+        <div class="quick-actions-section">
+          <span class="form-label">Quick Actions</span>
+          <div class="quick-actions-row">
+            <button type="button" class="btn-secondary" id="btn-send-task">Send to Tasks</button>
+            <button type="button" class="btn-secondary" id="btn-toggle-calendar" aria-expanded="false" aria-controls="calendar-scheduler-panel">Add to Calendar</button>
+          </div>
+          <div id="calendar-scheduler-panel" class="calendar-scheduler-panel hidden">
+            <div class="form-group">
+              <label class="form-label" for="cal-start-input">Date &amp; Time</label>
+              <input type="datetime-local" id="cal-start-input" class="form-input">
+            </div>
+            <label class="calendar-check-row" for="cal-repeat-weekly">
+              <input type="checkbox" id="cal-repeat-weekly">
+              <span>Repeat weekly</span>
+            </label>
+            <div class="calendar-action-row">
+              <button type="button" class="btn-secondary" id="btn-cancel-calendar">Close</button>
+              <button type="button" class="btn-primary" id="btn-schedule-calendar">Schedule (30 min)</button>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <div class="drawer-footer">
+        <button type="button" class="btn-secondary hidden" id="drawer-view-subgrid">View Sub-Grid</button>
+        <div class="drawer-footer-right">
+          <button type="button" class="btn-secondary" id="drawer-cancel">Cancel</button>
+          <button type="submit" form="editor-form" class="btn-primary" id="drawer-save">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Non-Blocking Toast Notifications -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (function() {
+      // [ACTION_REQUIRED]: Update with your deployed Web App exec URL
+      const API_URL = 'INSERT_WEB_APP_EXEC_URL_HERE';
+      const PASSCODE_STORAGE_KEY = 'mandalart_2027_passcode';
+
+      const DEFAULT_PILLAR_COLORS = {
+        P1: '#3B82F6',
+        P2: '#10B981',
+        P3: '#F59E0B',
+        P4: '#EF4444',
+        P5: '#8B5CF6',
+        P6: '#EC4899',
+        P7: '#06B6D4',
+        P8: '#F97316'
+      };
+
+      const OVERVIEW_GRID_ORDER = [1, 2, 3, 4, 0, 5, 6, 7, 8];
+
+      const WEEKDAY_MAP = {
+        sun: 0, sunday: 0, sundays: 0,
+        mon: 1, monday: 1, mondays: 1,
+        tue: 2, tues: 2, tuesday: 2, tuesdays: 2,
+        wed: 3, wednesday: 3, wednesdays: 3,
+        thu: 4, thur: 4, thurs: 4, thursday: 4, thursdays: 4,
+        fri: 5, friday: 5, fridays: 5,
+        sat: 6, saturday: 6, saturdays: 6
+      };
+
+      const ORDINAL_MAP = {
+        '1st': 1, first: 1,
+        '2nd': 2, second: 2,
+        '3rd': 3, third: 3,
+        '4th': 4, fourth: 4,
+        last: -1
+      };
+
+      function getStartOfWeek(date) {
+        const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        d.setHours(0, 0, 0, 0);
+        d.setDate(d.getDate() - d.getDay());
+        return d;
+      }
+
+      const todayStart = new Date();
+      todayStart.setHours(0, 0, 0, 0);
+
+      const state = {
+        grids: {},
+        config: {},
+        progressLog: [],
+        pillarColors: Object.assign({}, DEFAULT_PILLAR_COLORS),
+        view: 'calendar',
+        activeGridIndex: 0,
+        activeFilter: 'All',
+        calendarWeekStart: getStartOfWeek(todayStart),
+        selectedDate: new Date(todayStart.getTime()),
+        editingCell: null,
+        isSaving: false,
+        agendaLoaded: false,
+        agendaLoading: false
+      };
+
+      const el = {
+        authOverlay: document.getElementById('auth-overlay'),
+        authForm: document.getElementById('auth-form'),
+        authPasscode: document.getElementById('auth-passcode'),
+        authError: document.getElementById('auth-error'),
+        authSubmit: document.getElementById('auth-submit'),
+        appTitle: document.getElementById('app-title'),
+        btnFocus: document.getElementById('btn-focus'),
+        btnOverview: document.getElementById('btn-overview'),
+        btnCalendar: document.getElementById('btn-calendar'),
+        calendarTodayBadge: document.getElementById('calendar-today-badge'),
+        btnReview: document.getElementById('btn-review'),
+        filtersBar: document.getElementById('filters-bar'),
+        loadingState: document.getElementById('loading-state'),
+        errorState: document.getElementById('error-state'),
+        errorMessage: document.getElementById('error-message'),
+        btnRetry: document.getElementById('btn-retry'),
+        btnChangePasscode: document.getElementById('btn-change-passcode'),
+        focusView: document.getElementById('focus-view'),
+        focusGrid: document.getElementById('focus-grid'),
+        focusHint: document.getElementById('focus-hint'),
+        breadcrumbs: document.getElementById('breadcrumbs'),
+        btnBackCenter: document.getElementById('btn-back-center'),
+        overviewView: document.getElementById('overview-view'),
+        overviewBoard: document.getElementById('overview-board'),
+        calendarView: document.getElementById('calendar-view'),
+        calMonthTitle: document.getElementById('cal-month-title'),
+        btnCalPrev: document.getElementById('btn-cal-prev'),
+        btnCalToday: document.getElementById('btn-cal-today'),
+        btnCalNext: document.getElementById('btn-cal-next'),
+        calendarDaysGrid: document.getElementById('calendar-days-grid'),
+        calSelectedTitle: document.getElementById('cal-selected-title'),
+        calSelectedSubtitle: document.getElementById('cal-selected-subtitle'),
+        calSelectedCount: document.getElementById('cal-selected-count'),
+        calSelectedActions: document.getElementById('cal-selected-actions'),
+        filteredView: document.getElementById('filtered-view'),
+        filteredTitle: document.getElementById('filtered-title'),
+        filteredSubtitle: document.getElementById('filtered-subtitle'),
+        filteredList: document.getElementById('filtered-list'),
+        btnClearFilter: document.getElementById('btn-clear-filter'),
+        todayAgendaCard: document.getElementById('today-agenda-card'),
+        btnRefreshAgenda: document.getElementById('btn-refresh-agenda'),
+        agendaBody: document.getElementById('agenda-body'),
+        reviewView: document.getElementById('review-view'),
+        reviewCountBadge: document.getElementById('review-count-badge'),
+        reviewList: document.getElementById('review-list'),
+        recentLogList: document.getElementById('recent-log-list'),
+        drawer: document.getElementById('editor-drawer'),
+        drawerBadge: document.getElementById('drawer-badge'),
+        drawerTitle: document.getElementById('drawer-title'),
+        drawerClose: document.getElementById('drawer-close'),
+        drawerCancel: document.getElementById('drawer-cancel'),
+        drawerSave: document.getElementById('drawer-save'),
+        drawerViewSubgrid: document.getElementById('drawer-view-subgrid'),
+        editorForm: document.getElementById('editor-form'),
+        editTitle: document.getElementById('edit-title'),
+        titleCounter: document.getElementById('title-counter'),
+        editMetric: document.getElementById('edit-metric'),
+        editCadence: document.getElementById('edit-cadence'),
+        editStatus: document.getElementById('edit-status'),
+        editActiveFocus: document.getElementById('edit-active-focus'),
+        editTriggerCue: document.getElementById('edit-trigger-cue'),
+        editNextMicroStep: document.getElementById('edit-next-micro-step'),
+        editProgressRange: document.getElementById('edit-progress-range'),
+        editProgressNum: document.getElementById('edit-progress-num'),
+        progressHelper: document.getElementById('progress-helper'),
+        editNotes: document.getElementById('edit-notes'),
+        btnSendTask: document.getElementById('btn-send-task'),
+        btnToggleCalendar: document.getElementById('btn-toggle-calendar'),
+        calendarSchedulerPanel: document.getElementById('calendar-scheduler-panel'),
+        calStartInput: document.getElementById('cal-start-input'),
+        calRepeatWeekly: document.getElementById('cal-repeat-weekly'),
+        btnCancelCalendar: document.getElementById('btn-cancel-calendar'),
+        btnScheduleCalendar: document.getElementById('btn-schedule-calendar'),
+        toastContainer: document.getElementById('toast-container')
+      };
+
+      function getStoredPasscode() {
+        return localStorage.getItem(PASSCODE_STORAGE_KEY) || '';
+      }
+
+      function showAuthOverlay(message) {
+        el.loadingState.classList.add('hidden');
+        el.authError.textContent = message || '';
+        el.authError.classList.toggle('hidden', !message);
+        el.authOverlay.classList.remove('hidden');
+        setTimeout(function() { el.authPasscode.focus(); }, 60);
+      }
+
+      function hideAuthOverlay() {
+        el.authOverlay.classList.add('hidden');
+        el.authError.classList.add('hidden');
+      }
+
+      function callApi(action, args, onSuccess, onFailure) {
+        if (!API_URL || API_URL === 'INSERT_WEB_APP_EXEC_URL_HERE') {
+          const cfgErr = new Error('Update API_URL in index.html with your deployed Apps Script Web App exec URL.');
+          if (onFailure) onFailure(cfgErr);
+          return;
+        }
+
+        const passcode = getStoredPasscode();
+        if (!passcode) {
+          showAuthOverlay('');
+          if (onFailure) onFailure(new Error('Passcode required.'));
+          return;
+        }
+
+        fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: action,
+            args: Array.isArray(args) ? args : [],
+            passcode: passcode
+          })
+        })
+          .then(function(res) {
+            if (!res.ok) {
+              throw new Error('HTTP ' + res.status + ' from backend.');
+            }
+            return res.json();
+          })
+          .then(function(json) {
+            if (json && json.unauthorized) {
+              localStorage.removeItem(PASSCODE_STORAGE_KEY);
+              showAuthOverlay(json.message || 'Invalid passcode. Please try again.');
+              return;
+            }
+            if (onSuccess) onSuccess(json);
+          })
+          .catch(function(err) {
+            if (onFailure) onFailure(err);
+          });
+      }
+
+      function getPillarIdForGrid(gridIndex) {
+        return gridIndex >= 1 && gridIndex <= 8 ? 'P' + gridIndex : null;
+      }
+
+      function getPillarColor(cellOrPillarId) {
+        if (!cellOrPillarId) return '#2563eb';
+        const id = typeof cellOrPillarId === 'string'
+          ? cellOrPillarId.split('-')[0]
+          : String(cellOrPillarId.Cell_ID || '').split('-')[0];
+        return state.pillarColors[id] || '#2563eb';
+      }
+
+      function getPillarTitle(pillarId) {
+        const centerCells = state.grids[0] || [];
+        const found = centerCells.find(function(c) { return c.Cell_ID === pillarId; });
+        return (found && found.Title) ? found.Title : pillarId;
+      }
+
+      function getAllActions() {
+        const actions = [];
+        for (let i = 1; i <= 8; i++) {
+          const grid = state.grids[i] || [];
+          grid.forEach(function(cell) {
+            if (cell.Role === 'ACTION') {
+              actions.push(cell);
+            }
+          });
+        }
+        return actions;
+      }
+
+      function filterActions(actions, filterName) {
+        if (filterName === 'All') return actions;
+        if (filterName === 'Active Focus') {
+          return actions.filter(function(c) { return Boolean(c.Active_Focus); });
+        }
+        if (filterName === 'Daily Habits') {
+          return actions.filter(function(c) { return c.Cadence === 'Daily'; });
+        }
+        return actions.filter(function(c) { return c.Status === filterName; });
+      }
+
+      function findCellById(cellId) {
+        for (let i = 0; i <= 8; i++) {
+          const list = state.grids[i] || [];
+          const found = list.find(function(c) { return c.Cell_ID === cellId; });
+          if (found) return found;
+        }
+        return null;
+      }
+
+      function statusClass(status) {
+        const s = String(status || '').toLowerCase();
+        if (s === 'active' || s === 'in progress') return 'active';
+        if (s === 'completed' || s === 'done') return 'completed';
+        if (s === 'paused') return 'paused';
+        return 'not-started';
+      }
+
+      function clampPercent(val) {
+        const num = Number(val);
+        if (isNaN(num)) return 0;
+        return Math.max(0, Math.min(100, Math.round(num)));
+      }
+
+      function isSameDay(a, b) {
+        return a.getFullYear() === b.getFullYear() &&
+          a.getMonth() === b.getMonth() &&
+          a.getDate() === b.getDate();
+      }
+
+      function startOfLocalDay(date) {
+        const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        d.setHours(0, 0, 0, 0);
+        return d;
+      }
+
+      function getLoggedIdsForDate(date) {
+        const logged = {};
+        state.progressLog.forEach(function(entry) {
+          if (!entry.Timestamp) return;
+          const d = new Date(entry.Timestamp);
+          if (!isNaN(d.getTime()) && isSameDay(d, date)) {
+            logged[entry.Cell_ID] = true;
+          }
+        });
+        return logged;
+      }
+
+      function matchActionToDate(cell, date, isToday) {
+        if (!String(cell.Title || '').trim()) return null;
+        if (cell.Status === 'Paused') return null;
+
+        const dow = date.getDay();
+        const dayOfMonth = date.getDate();
+        const occurrence = Math.floor((dayOfMonth - 1) / 7) + 1;
+        const nextWeek = new Date(date.getFullYear(), date.getMonth(), dayOfMonth + 7);
+        const isLastOccurrence = nextWeek.getMonth() !== date.getMonth();
+
+        const cueText = String(cell.Trigger_Cue || '').toLowerCase();
+        const metricText = String(cell.Target_Metric || '').toLowerCase();
+        const combinedText = cueText + ' ' + metricText;
+        const isDaily = cell.Cadence === 'Daily';
+
+        const hasWeekdayRange = /\b(m\s*[–-]\s*f|mon\s*[–-]\s*fri|weekdays?)\b/i.test(combinedText);
+        if (hasWeekdayRange) {
+          return (dow >= 1 && dow <= 5) ? 'scheduled' : null;
+        }
+
+        const ordinalRegex = /\b(1st|first|2nd|second|3rd|third|4th|fourth|last)\s+(sunday|sun|monday|mon|tuesday|tues|tue|wednesday|wed|thursday|thurs|thur|thu|friday|fri|saturday|sat)s?\b/gi;
+        let hasOrdinalRule = false;
+        let matchedOrdinal = false;
+        let match;
+        while ((match = ordinalRegex.exec(cueText)) !== null) {
+          hasOrdinalRule = true;
+          const ord = ORDINAL_MAP[match[1].toLowerCase()];
+          const targetDow = WEEKDAY_MAP[match[2].toLowerCase()];
+          if (dow === targetDow && ((ord === -1 && isLastOccurrence) || ord === occurrence)) {
+            matchedOrdinal = true;
+          }
+        }
+        if (hasOrdinalRule) {
+          return matchedOrdinal ? 'scheduled' : null;
+        }
+
+        if (/\b(1st|first)\s+week\s+of\b/i.test(cueText)) {
+          return (dayOfMonth >= 1 && dayOfMonth <= 7) ? 'scheduled' : null;
+        }
+
+        let hasDayRule = false;
+        let matchedDay = false;
+        if (/\bweekends?\b/i.test(cueText)) {
+          hasDayRule = true;
+          if (dow === 0 || dow === 6) matchedDay = true;
+        }
+        const dayRegex = /\b(sundays?|sun|mondays?|mon|tuesdays?|tues|tue|wednesdays?|wed|thursdays?|thurs|thur|thu|fridays?|fri|saturdays?|sat)\b/gi;
+        while ((match = dayRegex.exec(cueText)) !== null) {
+          hasDayRule = true;
+          if (WEEKDAY_MAP[match[1].toLowerCase()] === dow) {
+            matchedDay = true;
+          }
+        }
+        if (hasDayRule) {
+          return matchedDay ? 'scheduled' : null;
+        }
+
+        if (isDaily) {
+          return 'daily';
+        }
+
+        if (isToday && (Boolean(cell.Active_Focus) || cell.Status === 'Active')) {
+          return 'focus';
+        }
+
+        return null;
+      }
+
+      function getActionsForDate(date) {
+        const isToday = isSameDay(date, startOfLocalDay(new Date()));
+        const scheduled = [];
+        const daily = [];
+        const focus = [];
+
+        getAllActions().forEach(function(cell) {
+          const kind = matchActionToDate(cell, date, isToday);
+          if (kind === 'scheduled') scheduled.push(cell);
+          else if (kind === 'daily') daily.push(cell);
+          else if (kind === 'focus') focus.push(cell);
+        });
+
+        const byPriority = function(a, b) {
+          const focusDiff = Number(Boolean(b.Active_Focus)) - Number(Boolean(a.Active_Focus));
+          if (focusDiff !== 0) return focusDiff;
+          return String(a.Cell_ID).localeCompare(String(b.Cell_ID));
+        };
+
+        scheduled.sort(byPriority);
+        daily.sort(byPriority);
+        focus.sort(byPriority);
+
+        const all = scheduled.concat(daily, focus);
+        const loggedIds = getLoggedIdsForDate(date);
+        const remainingCount = all.filter(function(cell) {
+          return cell.Status !== 'Completed' && !loggedIds[cell.Cell_ID];
+        }).length;
+
+        return {
+          scheduled: scheduled,
+          daily: daily,
+          focus: focus,
+          loggedIds: loggedIds,
+          totalCount: all.length,
+          remainingCount: remainingCount,
+          isToday: isToday
+        };
+      }
+
+      function updateCalendarHeaderBadge() {
+        const info = getActionsForDate(startOfLocalDay(new Date()));
+        el.calendarTodayBadge.textContent = String(info.remainingCount);
+        el.calendarTodayBadge.classList.toggle('hidden', info.remainingCount <= 0);
+      }
+
+      function formatTimestamp(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return String(iso);
+        return d.toLocaleString(undefined, {
+          month: 'short',
+          day: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit'
+        });
+      }
+
+      function formatShortDueDate(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+      }
+
+      function toLocalDateTimeInputValue(date) {
+        const pad = function(n) { return String(n).padStart(2, '0'); };
+        return date.getFullYear() + '-' +
+          pad(date.getMonth() + 1) + '-' +
+          pad(date.getDate()) + 'T' +
+          pad(date.getHours()) + ':' +
+          pad(date.getMinutes());
+      }
+
+      function getDefaultCalendarDateTime() {
+        const d = new Date();
+        d.setMinutes(0, 0, 0);
+        d.setHours(d.getHours() + 1);
+        return toLocalDateTimeInputValue(d);
+      }
+
+      function showToast(message, type, options) {
+        const opts = options && typeof options === 'object' ? options : {};
+        const hasAction = Boolean(opts.actionLabel && typeof opts.onAction === 'function');
+        const duration = typeof opts.duration === 'number' ? opts.duration : (hasAction ? 5500 : 3200);
+
+        const toast = document.createElement('div');
+        toast.className = 'toast' + (type ? ' ' + type : '');
+
+        const msgSpan = document.createElement('span');
+        msgSpan.className = 'toast-message';
+        msgSpan.textContent = message;
+        toast.appendChild(msgSpan);
+
+        let removed = false;
+        let timerId = null;
+
+        const dismiss = function() {
+          if (removed) return;
+          removed = true;
+          if (timerId) clearTimeout(timerId);
+          toast.classList.remove('show');
+          setTimeout(function() {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+          }, 220);
+        };
+
+        if (hasAction) {
+          const actionBtn = document.createElement('button');
+          actionBtn.type = 'button';
+          actionBtn.className = 'toast-action-btn';
+          actionBtn.textContent = opts.actionLabel;
+          actionBtn.addEventListener('click', function() {
+            actionBtn.disabled = true;
+            opts.onAction();
+            dismiss();
+          });
+          toast.appendChild(actionBtn);
+        }
+
+        el.toastContainer.appendChild(toast);
+
+        requestAnimationFrame(function() {
+          toast.classList.add('show');
+        });
+
+        timerId = setTimeout(dismiss, duration);
+      }
+
+      function createEditIconSvg() {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('width', '13');
+        svg.setAttribute('height', '13');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2.2');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+
+        const path1 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path1.setAttribute('d', 'M12 20h9');
+        const path2 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path2.setAttribute('d', 'M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z');
+
+        svg.appendChild(path1);
+        svg.appendChild(path2);
+        return svg;
+      }
+
+      function loadBoardData() {
+        el.loadingState.classList.remove('hidden');
+        el.errorState.classList.add('hidden');
+        el.filtersBar.classList.add('hidden');
+        el.focusView.classList.add('hidden');
+        el.overviewView.classList.add('hidden');
+        el.calendarView.classList.add('hidden');
+        el.filteredView.classList.add('hidden');
+        el.reviewView.classList.add('hidden');
+
+        if (!getStoredPasscode()) {
+          showAuthOverlay('');
+          return;
+        }
+
+        callApi(
+          'getBoardData',
+          [],
+          function(response) {
+            el.loadingState.classList.add('hidden');
+            if (!response || !response.success || !response.data) {
+              showError((response && response.message) || 'Received an empty response from the server.');
+              return;
+            }
+            hideAuthOverlay();
+            applyBoardData(response.data);
+          },
+          function(err) {
+            el.loadingState.classList.add('hidden');
+            showError((err && err.message) || 'Unable to connect to Google Apps Script.');
+          }
+        );
+      }
+
+      function loadTodayAgenda(force) {
+        if (state.agendaLoading) return;
+        if (state.agendaLoaded && !force) return;
+
+        state.agendaLoading = true;
+        el.btnRefreshAgenda.disabled = true;
+        el.btnRefreshAgenda.textContent = 'Loading...';
+        el.agendaBody.innerHTML = '<p class="agenda-empty">Loading today\u2019s events and open tasks...</p>';
+
+        callApi(
+          'getTodayAgenda',
+          [],
+          function(response) {
+            state.agendaLoading = false;
+            el.btnRefreshAgenda.disabled = false;
+            el.btnRefreshAgenda.textContent = 'Refresh';
+
+            if (!response || !response.success || !response.data) {
+              state.agendaLoaded = false;
+              renderAgendaError((response && response.message) || 'Could not load agenda.');
+              return;
+            }
+
+            state.agendaLoaded = true;
+            renderTodayAgenda(response.data);
+          },
+          function(err) {
+            state.agendaLoading = false;
+            state.agendaLoaded = false;
+            el.btnRefreshAgenda.disabled = false;
+            el.btnRefreshAgenda.textContent = 'Refresh';
+            renderAgendaError((err && err.message) || 'Unable to reach Calendar or Tasks.');
+          }
+        );
+      }
+
+      function renderAgendaError(message) {
+        el.agendaBody.innerHTML = '';
+        const errEl = document.createElement('div');
+        errEl.className = 'agenda-error';
+        errEl.textContent = message;
+        el.agendaBody.appendChild(errEl);
+      }
+
+      function renderTodayAgenda(data) {
+        const events = Array.isArray(data.events) ? data.events : [];
+        const tasks = Array.isArray(data.tasks) ? data.tasks : [];
+
+        el.agendaBody.innerHTML = '';
+        const grid = document.createElement('div');
+        grid.className = 'agenda-grid';
+
+        const calCol = document.createElement('div');
+        const calHead = document.createElement('div');
+        calHead.className = 'agenda-section-head';
+        const calLabel = document.createElement('span');
+        calLabel.className = 'agenda-section-label';
+        calLabel.textContent = 'Calendar';
+        const calCount = document.createElement('span');
+        calCount.className = 'pill-badge';
+        calCount.textContent = String(events.length);
+        calHead.appendChild(calLabel);
+        calHead.appendChild(calCount);
+        calCol.appendChild(calHead);
+
+        if (events.length === 0) {
+          const empty = document.createElement('p');
+          empty.className = 'agenda-empty';
+          empty.textContent = 'No events scheduled today.';
+          calCol.appendChild(empty);
+        } else {
+          const list = document.createElement('ul');
+          list.className = 'agenda-list';
+          events.forEach(function(ev) {
+            const li = document.createElement('li');
+            li.className = 'agenda-item';
+            const time = document.createElement('span');
+            time.className = 'agenda-time';
+            time.textContent = ev.startTime || 'Today';
+            const text = document.createElement('span');
+            text.className = 'agenda-item-text';
+            text.textContent = ev.title || '(Untitled event)';
+            li.appendChild(time);
+            li.appendChild(text);
+            list.appendChild(li);
+          });
+          calCol.appendChild(list);
+        }
+
+        const taskCol = document.createElement('div');
+        const taskHead = document.createElement('div');
+        taskHead.className = 'agenda-section-head';
+        const taskLabel = document.createElement('span');
+        taskLabel.className = 'agenda-section-label';
+        taskLabel.textContent = 'Open Tasks';
+        const taskCount = document.createElement('span');
+        taskCount.className = 'pill-badge';
+        taskCount.textContent = String(tasks.length);
+        taskHead.appendChild(taskLabel);
+        taskHead.appendChild(taskCount);
+        taskCol.appendChild(taskHead);
+
+        if (tasks.length === 0) {
+          const empty = document.createElement('p');
+          empty.className = 'agenda-empty';
+          empty.textContent = 'No open Google Tasks.';
+          taskCol.appendChild(empty);
+        } else {
+          const list = document.createElement('ul');
+          list.className = 'agenda-list';
+          let emptyPlaceholder = null;
+
+          tasks.forEach(function(t) {
+            const li = document.createElement('li');
+            li.className = 'agenda-item is-task';
+
+            const label = document.createElement('label');
+            label.className = 'agenda-task-label';
+
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.className = 'agenda-task-check';
+            checkbox.setAttribute('aria-label', 'Complete task: ' + (t.title || 'Untitled task'));
+
+            const text = document.createElement('span');
+            text.className = 'agenda-item-text';
+            text.textContent = t.title || '(Untitled task)';
+
+            checkbox.addEventListener('change', function() {
+              if (!checkbox.checked) return;
+              checkbox.disabled = true;
+              li.classList.add('is-completing');
+
+              const prevNextSibling = li.nextSibling;
+
+              callApi(
+                'completeTask',
+                [t.id],
+                function(response) {
+                  if (!response || !response.success) {
+                    checkbox.checked = false;
+                    checkbox.disabled = false;
+                    li.classList.remove('is-completing');
+                    showToast((response && response.message) || 'Failed to complete task.', 'error');
+                    return;
+                  }
+
+                  if (li.parentNode) {
+                    li.parentNode.removeChild(li);
+                  }
+                  const remaining = list.children.length;
+                  taskCount.textContent = String(remaining);
+                  if (remaining === 0 && list.parentNode) {
+                    emptyPlaceholder = document.createElement('p');
+                    emptyPlaceholder.className = 'agenda-empty';
+                    emptyPlaceholder.textContent = 'No open Google Tasks.';
+                    list.parentNode.replaceChild(emptyPlaceholder, list);
+                  }
+
+                  showToast(response.message || 'Task completed.', 'success', {
+                    actionLabel: 'Undo',
+                    onAction: function() {
+                      callApi(
+                        'uncompleteTask',
+                        [t.id],
+                        function(undoResp) {
+                          if (!undoResp || !undoResp.success) {
+                            showToast((undoResp && undoResp.message) || 'Failed to restore task.', 'error');
+                            return;
+                          }
+
+                          if (!taskCol.isConnected) {
+                            state.agendaLoaded = false;
+                            showToast(undoResp.message || 'Task restored.', 'success');
+                            return;
+                          }
+
+                          if (emptyPlaceholder && emptyPlaceholder.parentNode) {
+                            emptyPlaceholder.parentNode.replaceChild(list, emptyPlaceholder);
+                            emptyPlaceholder = null;
+                          }
+
+                          checkbox.checked = false;
+                          checkbox.disabled = false;
+                          li.classList.remove('is-completing');
+
+                          if (prevNextSibling && prevNextSibling.parentNode === list) {
+                            list.insertBefore(li, prevNextSibling);
+                          } else {
+                            list.appendChild(li);
+                          }
+                          taskCount.textContent = String(list.children.length);
+                          showToast(undoResp.message || 'Task restored.', 'success');
+                        },
+                        function(err) {
+                          showToast((err && err.message) || 'Error restoring task.', 'error');
+                        }
+                      );
+                    }
+                  });
+                },
+                function(err) {
+                  checkbox.checked = false;
+                  checkbox.disabled = false;
+                  li.classList.remove('is-completing');
+                  showToast((err && err.message) || 'Error completing task.', 'error');
+                }
+              );
+            });
+
+            label.appendChild(checkbox);
+            label.appendChild(text);
+            li.appendChild(label);
+
+            const dueText = formatShortDueDate(t.due);
+            if (dueText) {
+              const due = document.createElement('span');
+              due.className = 'agenda-due';
+              due.textContent = dueText;
+              li.appendChild(due);
+            }
+            list.appendChild(li);
+          });
+          taskCol.appendChild(list);
+        }
+
+        grid.appendChild(calCol);
+        grid.appendChild(taskCol);
+        el.agendaBody.appendChild(grid);
+      }
+
+      function showError(message) {
+        el.errorMessage.textContent = message;
+        el.errorState.classList.remove('hidden');
+      }
+
+      function applyBoardData(data) {
+        state.grids = data.grids || {};
+        state.config = data.config || {};
+        state.progressLog = Array.isArray(data.progressLog) ? data.progressLog : [];
+
+        if (state.config.Pillar_Colors && typeof state.config.Pillar_Colors === 'object') {
+          state.pillarColors = Object.assign({}, DEFAULT_PILLAR_COLORS, state.config.Pillar_Colors);
+        }
+
+        if (state.config.Plan_Year) {
+          el.appTitle.textContent = String(state.config.Plan_Year) + ' Mandalart';
+        }
+
+        state.view = 'calendar';
+        renderCurrentView();
+      }
+
+      function setView(nextView) {
+        state.view = nextView;
+        if (nextView === 'review' || nextView === 'calendar') {
+          state.activeFilter = 'All';
+        }
+        renderCurrentView();
+      }
+
+      function setFilter(nextFilter) {
+        state.activeFilter = nextFilter;
+        if (state.view === 'review' || state.view === 'calendar') {
+          state.view = 'focus';
+        }
+        renderCurrentView();
+      }
+
+      function openGrid(gridIndex) {
+        state.activeGridIndex = gridIndex;
+        state.activeFilter = 'All';
+        state.view = 'focus';
+        renderCurrentView();
+      }
+
+      function changeCalendarWeek(delta) {
+        state.calendarWeekStart = new Date(
+          state.calendarWeekStart.getFullYear(),
+          state.calendarWeekStart.getMonth(),
+          state.calendarWeekStart.getDate() + (delta * 7)
+        );
+        state.selectedDate = new Date(
+          state.selectedDate.getFullYear(),
+          state.selectedDate.getMonth(),
+          state.selectedDate.getDate() + (delta * 7)
+        );
+        renderCalendarView();
+      }
+
+      function jumpCalendarToToday() {
+        const now = startOfLocalDay(new Date());
+        state.calendarWeekStart = getStartOfWeek(now);
+        state.selectedDate = now;
+        renderCalendarView();
+      }
+
+      function renderFilterPills() {
+        const actions = getAllActions();
+        const pills = el.filtersBar.querySelectorAll('.filter-pill');
+        pills.forEach(function(pill) {
+          const name = pill.getAttribute('data-filter');
+          const count = filterActions(actions, name).length;
+          pill.classList.toggle('active', state.activeFilter === name);
+          pill.setAttribute('aria-pressed', String(state.activeFilter === name));
+          pill.innerHTML = '';
+          const label = document.createElement('span');
+          label.textContent = name;
+          pill.appendChild(label);
+          if (name !== 'All') {
+            const badge = document.createElement('span');
+            badge.className = 'filter-count';
+            badge.textContent = String(count);
+            pill.appendChild(badge);
+          }
+        });
+      }
+
+      function renderCurrentView() {
+        const isFocus = state.view === 'focus';
+        const isOverview = state.view === 'overview';
+        const isCalendar = state.view === 'calendar';
+        const isReview = state.view === 'review';
+        const showFiltered = !isReview && !isCalendar && state.activeFilter !== 'All';
+
+        el.btnFocus.classList.toggle('active', isFocus);
+        el.btnFocus.setAttribute('aria-selected', String(isFocus));
+        el.btnOverview.classList.toggle('active', isOverview);
+        el.btnOverview.setAttribute('aria-selected', String(isOverview));
+        el.btnCalendar.classList.toggle('active', isCalendar);
+        el.btnCalendar.setAttribute('aria-selected', String(isCalendar));
+        el.btnReview.classList.toggle('active', isReview);
+        el.btnReview.setAttribute('aria-selected', String(isReview));
+
+        el.filtersBar.classList.toggle('hidden', isReview || isCalendar);
+        renderFilterPills();
+        updateCalendarHeaderBadge();
+
+        el.focusView.classList.toggle('hidden', !isFocus || showFiltered);
+        el.overviewView.classList.toggle('hidden', !isOverview || showFiltered);
+        el.calendarView.classList.toggle('hidden', !isCalendar);
+        el.filteredView.classList.toggle('hidden', !showFiltered);
+        el.reviewView.classList.toggle('hidden', !isReview);
+
+        if (isReview) {
+          renderWeeklyReview();
+        } else if (isCalendar) {
+          renderCalendarView();
+        } else if (showFiltered) {
+          renderFilteredView();
+        } else if (isFocus) {
+          renderFocusView();
+        } else {
+          renderOverviewView();
+        }
+      }
+
+      function renderCalendarView() {
+        const weekStart = getStartOfWeek(state.calendarWeekStart);
+        const weekEnd = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 6);
+        const today = startOfLocalDay(new Date());
+
+        if (weekStart.getFullYear() !== weekEnd.getFullYear()) {
+          el.calMonthTitle.textContent =
+            weekStart.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) +
+            ' \u2013 ' +
+            weekEnd.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+        } else if (weekStart.getMonth() !== weekEnd.getMonth()) {
+          el.calMonthTitle.textContent =
+            weekStart.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) +
+            ' \u2013 ' +
+            weekEnd.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) +
+            ', ' + weekEnd.getFullYear();
+        } else {
+          el.calMonthTitle.textContent =
+            weekStart.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) +
+            ' \u2013 ' +
+            weekEnd.getDate() +
+            ', ' + weekEnd.getFullYear();
+        }
+
+        el.calendarDaysGrid.innerHTML = '';
+
+        for (let i = 0; i < 7; i++) {
+          const cellDate = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + i);
+          const isToday = isSameDay(cellDate, today);
+          const isSelected = isSameDay(cellDate, state.selectedDate);
+          const info = getActionsForDate(cellDate);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cal-day' +
+            (isToday ? ' is-today' : '') +
+            (isSelected ? ' is-selected' : '');
+          btn.setAttribute('role', 'gridcell');
+          btn.setAttribute('aria-pressed', String(isSelected));
+          btn.setAttribute(
+            'aria-label',
+            cellDate.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }) +
+              ': ' + info.totalCount + ' actions'
+          );
+
+          const num = document.createElement('span');
+          num.className = 'cal-day-num';
+          num.textContent = String(cellDate.getDate());
+          btn.appendChild(num);
+
+          if (info.totalCount > 0) {
+            const countPill = document.createElement('span');
+            countPill.className = 'cal-day-count' + (info.scheduled.length > 0 ? ' has-scheduled' : '');
+            countPill.textContent = String(info.totalCount);
+            btn.appendChild(countPill);
+          }
+
+          btn.addEventListener('click', function() {
+            state.selectedDate = startOfLocalDay(cellDate);
+            renderCalendarView();
+          });
+
+          el.calendarDaysGrid.appendChild(btn);
+        }
+
+        renderCalendarDayDetails(state.selectedDate);
+      }
+
+      function renderCalendarDayDetails(date) {
+        const info = getActionsForDate(date);
+        const dateLabel = date.toLocaleDateString(undefined, {
+          weekday: 'long',
+          month: 'short',
+          day: 'numeric'
+        });
+
+        el.calSelectedTitle.textContent = info.isToday ? ('Today \u00b7 ' + dateLabel) : dateLabel;
+        el.calSelectedSubtitle.textContent = info.isToday
+          ? 'Check off Done Today to log a check-in, or tap any card to edit.'
+          : 'Actions matching this day. Checking Done Today logs a check-in for today.';
+        el.calSelectedCount.textContent = info.remainingCount + ' To Do';
+
+        el.calSelectedActions.innerHTML = '';
+
+        if (info.totalCount === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = 'No Mandalart actions are scheduled for this day.';
+          el.calSelectedActions.appendChild(empty);
+          return;
+        }
+
+        const groups = [
+          { title: 'Scheduled for This Day', items: info.scheduled },
+          { title: 'Daily Habits', items: info.daily },
+          { title: 'Active Focus & In Progress', items: info.focus }
+        ];
+
+        groups.forEach(function(group) {
+          if (group.items.length === 0) return;
+
+          const wrap = document.createElement('div');
+          wrap.className = 'calendar-group';
+
+          const header = document.createElement('div');
+          header.className = 'calendar-group-header';
+
+          const title = document.createElement('span');
+          title.className = 'calendar-group-title';
+          title.textContent = group.title;
+
+          const badge = document.createElement('span');
+          badge.className = 'pill-badge';
+          badge.textContent = String(group.items.length);
+
+          header.appendChild(title);
+          header.appendChild(badge);
+          wrap.appendChild(header);
+
+          const list = document.createElement('div');
+          list.className = 'action-list';
+
+          const todayLoggedIds = getLoggedIdsForDate(startOfLocalDay(new Date()));
+          group.items.forEach(function(cell) {
+            list.appendChild(createCalendarActionCard(
+              cell,
+              Boolean(info.loggedIds[cell.Cell_ID]),
+              Boolean(todayLoggedIds[cell.Cell_ID]),
+              info.isToday
+            ));
+          });
+
+          wrap.appendChild(list);
+          el.calSelectedActions.appendChild(wrap);
+        });
+      }
+
+      function createCalendarActionCard(cell, doneOnSelectedDate, doneToday, isToday) {
+        const pillarId = String(cell.Cell_ID).split('-')[0];
+        const color = getPillarColor(pillarId);
+        const isDone = cell.Status === 'Completed' || doneOnSelectedDate;
+        const isCheckedToday = cell.Status === 'Completed' || doneToday;
+
+        const card = document.createElement('div');
+        card.className = 'action-card is-clickable' + (isDone ? ' is-done-today' : '');
+        card.style.setProperty('--tile-color', color);
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+
+        const top = document.createElement('div');
+        top.className = 'action-card-top';
+
+        const info = document.createElement('div');
+        info.style.flex = '1';
+        info.style.minWidth = '0';
+
+        const badges = document.createElement('div');
+        badges.className = 'action-card-badges';
+
+        const pillarBadge = document.createElement('span');
+        pillarBadge.className = 'pill-badge pillar';
+        pillarBadge.textContent = getPillarTitle(pillarId);
+        badges.appendChild(pillarBadge);
+
+        if (cell.Active_Focus) {
+          const focusBadge = document.createElement('span');
+          focusBadge.className = 'pill-badge focus';
+          focusBadge.textContent = '\u2605 Focus';
+          badges.appendChild(focusBadge);
+        }
+
+        const cadenceBadge = document.createElement('span');
+        cadenceBadge.className = 'pill-badge';
+        cadenceBadge.textContent = cell.Cadence || 'Weekly';
+        badges.appendChild(cadenceBadge);
+
+        if (doneOnSelectedDate && cell.Status !== 'Completed') {
+          const doneBadge = document.createElement('span');
+          doneBadge.className = 'pill-badge done-today';
+          doneBadge.textContent = 'Checked in';
+          badges.appendChild(doneBadge);
+        } else {
+          const statusBadge = document.createElement('span');
+          statusBadge.className = 'pill-badge status-' + statusClass(cell.Status);
+          statusBadge.textContent = cell.Status || 'Not Started';
+          badges.appendChild(statusBadge);
+        }
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'action-card-title';
+        titleEl.textContent = cell.Title || cell.Cell_ID;
+
+        info.appendChild(badges);
+        info.appendChild(titleEl);
+
+        const doneLabel = document.createElement('label');
+        doneLabel.className = 'cal-done-toggle' + (isCheckedToday ? ' is-checked' : '');
+        if (!isToday && !isCheckedToday) {
+          doneLabel.title = 'Logs a check-in for today in Progress_Log';
+        }
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.className = 'cal-done-checkbox';
+        checkbox.checked = isCheckedToday;
+        checkbox.disabled = isCheckedToday;
+        checkbox.setAttribute(
+          'aria-label',
+          isCheckedToday
+            ? ((cell.Title || cell.Cell_ID) + ' already done today')
+            : ('Mark ' + (cell.Title || cell.Cell_ID) + ' done today')
+        );
+
+        const doneText = document.createElement('span');
+        doneText.textContent = 'Done Today';
+
+        doneLabel.addEventListener('click', function(ev) {
+          ev.stopPropagation();
+        });
+        doneLabel.addEventListener('keydown', function(ev) {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.stopPropagation();
+          }
+        });
+
+        checkbox.addEventListener('change', function() {
+          if (!checkbox.checked || isCheckedToday) return;
+          const nextStatus = (cell.Status === 'Completed' || cell.Status === 'Paused')
+            ? cell.Status
+            : 'Active';
+
+          checkbox.disabled = true;
+          doneLabel.classList.add('is-saving');
+          doneText.textContent = 'Saving...';
+
+          callApi(
+            'logActionCheckIn',
+            [cell.Cell_ID, nextStatus, 'Done today (via Calendar)'],
+            function(response) {
+              if (!response || !response.success) {
+                checkbox.checked = false;
+                checkbox.disabled = false;
+                doneLabel.classList.remove('is-saving');
+                doneText.textContent = 'Done Today';
+                showToast((response && response.message) || 'Failed to log check-in.', 'error');
+                return;
+              }
+
+              if (response.data && response.data.logEntry) {
+                state.progressLog.unshift(response.data.logEntry);
+              }
+              applyLocalStatusUpdate(cell.Cell_ID, nextStatus, response.data && response.data.updatedAt);
+              showToast('Logged "' + (cell.Title || cell.Cell_ID) + '" as done today.', 'success');
+              renderCurrentView();
+            },
+            function(err) {
+              checkbox.checked = false;
+              checkbox.disabled = false;
+              doneLabel.classList.remove('is-saving');
+              doneText.textContent = 'Done Today';
+              showToast((err && err.message) || 'Error logging check-in.', 'error');
+            }
+          );
+        });
+
+        doneLabel.appendChild(checkbox);
+        doneLabel.appendChild(doneText);
+
+        top.appendChild(info);
+        top.appendChild(doneLabel);
+        card.appendChild(top);
+
+        if (cell.Target_Metric) {
+          const metricEl = document.createElement('div');
+          metricEl.className = 'action-card-metric';
+          metricEl.textContent = cell.Target_Metric;
+          card.appendChild(metricEl);
+        }
+
+        if (cell.Trigger_Cue || cell.Next_Micro_Step) {
+          const metaBox = document.createElement('div');
+          metaBox.className = 'action-card-meta';
+          if (cell.Trigger_Cue) {
+            const cueRow = document.createElement('div');
+            const cueLabel = document.createElement('strong');
+            cueLabel.textContent = 'Cue: ';
+            cueRow.appendChild(cueLabel);
+            cueRow.appendChild(document.createTextNode(cell.Trigger_Cue));
+            metaBox.appendChild(cueRow);
+          }
+          if (cell.Next_Micro_Step) {
+            const stepRow = document.createElement('div');
+            const stepLabel = document.createElement('strong');
+            stepLabel.textContent = 'First step: ';
+            stepRow.appendChild(stepLabel);
+            stepRow.appendChild(document.createTextNode(cell.Next_Micro_Step));
+            metaBox.appendChild(stepRow);
+          }
+          card.appendChild(metaBox);
+        }
+
+        card.addEventListener('click', function() { openEditorDrawer(cell); });
+        card.addEventListener('keydown', function(ev) {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            openEditorDrawer(cell);
+          }
+        });
+
+        return card;
+      }
+
+      function renderFocusView() {
+        const gridIndex = state.activeGridIndex;
+        const cells = (state.grids[gridIndex] || []).slice().sort(function(a, b) {
+          return a.Slot_Position - b.Slot_Position;
+        });
+
+        el.breadcrumbs.innerHTML = '';
+        if (gridIndex === 0) {
+          const current = document.createElement('span');
+          current.className = 'crumb-current';
+          current.textContent = 'Main Board';
+          el.breadcrumbs.appendChild(current);
+          el.btnBackCenter.classList.add('hidden');
+          el.focusHint.textContent = 'Tap a Pillar tile to view its 3x3 sub-grid, or tap the edit icon to edit details.';
+        } else {
+          const mainBtn = document.createElement('button');
+          mainBtn.type = 'button';
+          mainBtn.className = 'crumb-link';
+          mainBtn.textContent = 'Main Board';
+          mainBtn.addEventListener('click', function() { openGrid(0); });
+
+          const sep = document.createElement('span');
+          sep.className = 'crumb-sep';
+          sep.textContent = '>';
+
+          const centerCell = cells.find(function(c) { return c.Slot_Position === 5; });
+          const current = document.createElement('span');
+          current.className = 'crumb-current';
+          current.textContent = (centerCell && centerCell.Title) ? centerCell.Title : ('Pillar ' + gridIndex);
+
+          el.breadcrumbs.appendChild(mainBtn);
+          el.breadcrumbs.appendChild(sep);
+          el.breadcrumbs.appendChild(current);
+          el.btnBackCenter.classList.remove('hidden');
+          el.focusHint.textContent = 'Tap any tile to edit its details, target metric, and progress.';
+        }
+
+        el.focusGrid.innerHTML = '';
+        cells.forEach(function(cell) {
+          const tile = document.createElement('div');
+          tile.className = 'focus-tile';
+          tile.setAttribute('role', 'button');
+          tile.setAttribute('tabindex', '0');
+
+          const isMainGoal = cell.Role === 'MAIN_GOAL';
+          const isPillar = cell.Role === 'PILLAR';
+          const isFocused = !isMainGoal && !isPillar && Boolean(cell.Active_Focus);
+          const pillarColor = getPillarColor(cell);
+          const hasTitle = Boolean(String(cell.Title || '').trim());
+
+          if (isMainGoal) {
+            tile.classList.add('is-center');
+          } else if (isPillar && cell.Slot_Position === 5 && gridIndex > 0) {
+            tile.classList.add('is-center-pillar');
+            tile.style.setProperty('--tile-color', pillarColor);
+          } else if (isPillar) {
+            tile.classList.add('is-pillar');
+            tile.style.setProperty('--tile-color', pillarColor);
+          } else if (!hasTitle) {
+            tile.classList.add('is-empty');
+          }
+
+          if (isFocused) {
+            tile.classList.add('is-focused');
+          }
+
+          const dot = document.createElement('span');
+          dot.className = 'tile-status-dot ' + statusClass(cell.Status);
+          dot.title = cell.Status || 'Not Started';
+          tile.appendChild(dot);
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'tile-edit-btn';
+          editBtn.setAttribute('aria-label', 'Edit ' + (cell.Title || cell.Cell_ID));
+          editBtn.appendChild(createEditIconSvg());
+          editBtn.addEventListener('click', function(ev) {
+            ev.stopPropagation();
+            openEditorDrawer(cell);
+          });
+          tile.appendChild(editBtn);
+
+          const titleEl = document.createElement('div');
+          if (hasTitle) {
+            titleEl.className = 'tile-title';
+            titleEl.textContent = cell.Title;
+          } else {
+            titleEl.className = 'tile-placeholder';
+            titleEl.textContent = 'Add action';
+          }
+          tile.appendChild(titleEl);
+
+          if (isFocused) {
+            const focusBadge = document.createElement('span');
+            focusBadge.className = 'tile-focus-badge';
+            focusBadge.textContent = '\u2605 Focus';
+            tile.appendChild(focusBadge);
+          }
+
+          if (isPillar) {
+            const pct = clampPercent(cell.Progress_Pct);
+            const prog = document.createElement('div');
+            prog.className = 'tile-progress';
+
+            const track = document.createElement('div');
+            track.className = 'progress-track';
+            const fill = document.createElement('div');
+            fill.className = 'progress-fill';
+            fill.style.width = pct + '%';
+            track.appendChild(fill);
+
+            const label = document.createElement('span');
+            label.className = 'progress-label';
+            label.textContent = pct + '%';
+
+            prog.appendChild(track);
+            prog.appendChild(label);
+            tile.appendChild(prog);
+          }
+
+          const handleTileActivate = function() {
+            if (isPillar && gridIndex === 0) {
+              const targetIdx = Number(String(cell.Cell_ID).replace('P', ''));
+              if (targetIdx >= 1 && targetIdx <= 8) {
+                openGrid(targetIdx);
+                return;
+              }
+            }
+            openEditorDrawer(cell);
+          };
+
+          tile.addEventListener('click', handleTileActivate);
+          tile.addEventListener('keydown', function(ev) {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              handleTileActivate();
+            }
+          });
+
+          el.focusGrid.appendChild(tile);
+        });
+      }
+
+      function renderOverviewView() {
+        el.overviewBoard.innerHTML = '';
+
+        OVERVIEW_GRID_ORDER.forEach(function(gridIndex) {
+          const cells = (state.grids[gridIndex] || []).slice().sort(function(a, b) {
+            return a.Slot_Position - b.Slot_Position;
+          });
+          const miniGrid = document.createElement('div');
+          miniGrid.className = 'mini-grid ' + (gridIndex === 0 ? 'is-main-board' : 'is-pillar-board');
+          const gridPillarId = getPillarIdForGrid(gridIndex);
+          if (gridPillarId) {
+            miniGrid.style.setProperty('--grid-color', getPillarColor(gridPillarId));
+          }
+
+          miniGrid.addEventListener('click', function() {
+            openGrid(gridIndex);
+          });
+
+          cells.forEach(function(cell) {
+            const tile = document.createElement('div');
+            tile.className = 'mini-tile';
+
+            const isMainGoal = cell.Role === 'MAIN_GOAL';
+            const isPillar = cell.Role === 'PILLAR';
+            const isFocused = !isMainGoal && !isPillar && Boolean(cell.Active_Focus);
+            const hasTitle = Boolean(String(cell.Title || '').trim());
+
+            if (isMainGoal) {
+              tile.classList.add('is-main-goal');
+            } else if (isPillar) {
+              tile.classList.add('is-pillar-tile');
+              tile.style.setProperty('--tile-color', getPillarColor(cell));
+            } else if (!hasTitle) {
+              tile.classList.add('is-empty');
+            }
+
+            if (isFocused) {
+              tile.classList.add('is-focused');
+            }
+
+            if (!isMainGoal && !isPillar && hasTitle) {
+              const dot = document.createElement('span');
+              dot.className = 'mini-status-dot ' + statusClass(cell.Status);
+              tile.appendChild(dot);
+            }
+
+            if (isFocused) {
+              const focusDot = document.createElement('span');
+              focusDot.className = 'mini-focus-badge';
+              focusDot.textContent = '\u2605';
+              focusDot.setAttribute('aria-label', 'Active Focus');
+              tile.appendChild(focusDot);
+            }
+
+            const titleEl = document.createElement('div');
+            titleEl.className = 'mini-tile-title';
+            titleEl.textContent = hasTitle ? cell.Title : '';
+            tile.appendChild(titleEl);
+
+            if (isPillar) {
+              const pct = clampPercent(cell.Progress_Pct);
+              const badge = document.createElement('span');
+              badge.className = 'mini-pillar-badge';
+              badge.textContent = pct + '%';
+              tile.appendChild(badge);
+
+              const bar = document.createElement('div');
+              bar.className = 'mini-pillar-bar';
+              const fill = document.createElement('span');
+              fill.style.width = pct + '%';
+              bar.appendChild(fill);
+              tile.appendChild(bar);
+            }
+
+            tile.title = (cell.Title || cell.Cell_ID) +
+              (isPillar ? ' (' + clampPercent(cell.Progress_Pct) + '%)' : '') +
+              (isFocused ? ' [Active Focus]' : '');
+            miniGrid.appendChild(tile);
+          });
+
+          el.overviewBoard.appendChild(miniGrid);
+        });
+      }
+
+      function renderFilteredView() {
+        const isActiveFocus = state.activeFilter === 'Active Focus';
+        el.todayAgendaCard.classList.toggle('hidden', !isActiveFocus);
+        if (isActiveFocus) {
+          loadTodayAgenda(false);
+        }
+
+        const matches = filterActions(getAllActions(), state.activeFilter);
+        el.filteredTitle.textContent = state.activeFilter + ' (' + matches.length + ')';
+        el.filteredSubtitle.textContent = isActiveFocus
+          ? 'Your pinned focus actions across all 8 pillars. Tap any card to edit.'
+          : 'Showing matching action slots across all 8 pillars. Tap any card to edit.';
+        el.filteredList.innerHTML = '';
+
+        if (matches.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = isActiveFocus
+            ? 'No actions are marked Active Focus yet. Open any action tile and turn on Active Focus to pin it here.'
+            : 'No actions match "' + state.activeFilter + '" yet.';
+          el.filteredList.appendChild(empty);
+          return;
+        }
+
+        matches.forEach(function(cell) {
+          const pillarId = String(cell.Cell_ID).split('-')[0];
+          const color = getPillarColor(pillarId);
+          const pct = clampPercent(cell.Progress_Pct);
+
+          const card = document.createElement('div');
+          card.className = 'action-card is-clickable';
+          card.style.setProperty('--tile-color', color);
+          card.setAttribute('role', 'button');
+          card.setAttribute('tabindex', '0');
+
+          const top = document.createElement('div');
+          top.className = 'action-card-top';
+
+          const info = document.createElement('div');
+          const badges = document.createElement('div');
+          badges.className = 'action-card-badges';
+
+          const pillarBadge = document.createElement('span');
+          pillarBadge.className = 'pill-badge pillar';
+          pillarBadge.textContent = getPillarTitle(pillarId);
+
+          badges.appendChild(pillarBadge);
+
+          if (cell.Active_Focus) {
+            const focusBadge = document.createElement('span');
+            focusBadge.className = 'pill-badge focus';
+            focusBadge.textContent = '\u2605 Focus';
+            badges.appendChild(focusBadge);
+          }
+
+          const cadenceBadge = document.createElement('span');
+          cadenceBadge.className = 'pill-badge';
+          cadenceBadge.textContent = cell.Cadence || 'Weekly';
+
+          const statusBadge = document.createElement('span');
+          statusBadge.className = 'pill-badge status-' + statusClass(cell.Status);
+          statusBadge.textContent = cell.Status || 'Not Started';
+
+          badges.appendChild(cadenceBadge);
+          badges.appendChild(statusBadge);
+
+          const titleEl = document.createElement('div');
+          titleEl.className = 'action-card-title';
+          titleEl.textContent = cell.Title ? cell.Title : ('Untitled Action (' + cell.Cell_ID + ')');
+
+          info.appendChild(badges);
+          info.appendChild(titleEl);
+
+          if (cell.Target_Metric) {
+            const metricEl = document.createElement('div');
+            metricEl.className = 'action-card-metric';
+            metricEl.textContent = cell.Target_Metric;
+            info.appendChild(metricEl);
+          }
+
+          if (cell.Trigger_Cue || cell.Next_Micro_Step) {
+            const metaBox = document.createElement('div');
+            metaBox.className = 'action-card-meta';
+            if (cell.Trigger_Cue) {
+              const cueRow = document.createElement('div');
+              const cueLabel = document.createElement('strong');
+              cueLabel.textContent = 'Cue: ';
+              cueRow.appendChild(cueLabel);
+              cueRow.appendChild(document.createTextNode(cell.Trigger_Cue));
+              metaBox.appendChild(cueRow);
+            }
+            if (cell.Next_Micro_Step) {
+              const stepRow = document.createElement('div');
+              const stepLabel = document.createElement('strong');
+              stepLabel.textContent = 'First step: ';
+              stepRow.appendChild(stepLabel);
+              stepRow.appendChild(document.createTextNode(cell.Next_Micro_Step));
+              metaBox.appendChild(stepRow);
+            }
+            info.appendChild(metaBox);
+          }
+
+          top.appendChild(info);
+          card.appendChild(top);
+
+          const footer = document.createElement('div');
+          footer.className = 'action-card-footer';
+          const track = document.createElement('div');
+          track.className = 'progress-track';
+          const fill = document.createElement('div');
+          fill.className = 'progress-fill';
+          fill.style.width = pct + '%';
+          track.appendChild(fill);
+          const label = document.createElement('span');
+          label.className = 'progress-label';
+          label.textContent = pct + '%';
+          footer.appendChild(track);
+          footer.appendChild(label);
+          card.appendChild(footer);
+
+          card.addEventListener('click', function() { openEditorDrawer(cell); });
+          card.addEventListener('keydown', function(ev) {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              openEditorDrawer(cell);
+            }
+          });
+
+          el.filteredList.appendChild(card);
+        });
+      }
+
+      function renderWeeklyReview() {
+        const activeActions = getAllActions()
+          .filter(function(c) {
+            return c.Status === 'Active';
+          })
+          .sort(function(a, b) {
+            return Number(Boolean(b.Active_Focus)) - Number(Boolean(a.Active_Focus));
+          });
+
+        el.reviewCountBadge.textContent = activeActions.length + ' Active';
+        el.reviewList.innerHTML = '';
+
+        if (activeActions.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = 'No actions are marked Active yet. Open any action tile and set its status to Active to include it in your Weekly Review.';
+          el.reviewList.appendChild(empty);
+        } else {
+          activeActions.forEach(function(cell) {
+            const pillarId = String(cell.Cell_ID).split('-')[0];
+            const color = getPillarColor(pillarId);
+            const lastLog = state.progressLog.find(function(entry) {
+              return entry.Cell_ID === cell.Cell_ID;
+            });
+
+            const card = document.createElement('div');
+            card.className = 'action-card';
+            card.style.setProperty('--tile-color', color);
+
+            const top = document.createElement('div');
+            top.className = 'action-card-top';
+
+            const info = document.createElement('div');
+            const badges = document.createElement('div');
+            badges.className = 'action-card-badges';
+
+            const pillarBadge = document.createElement('span');
+            pillarBadge.className = 'pill-badge pillar';
+            pillarBadge.textContent = getPillarTitle(pillarId);
+
+            badges.appendChild(pillarBadge);
+
+            if (cell.Active_Focus) {
+              const focusBadge = document.createElement('span');
+              focusBadge.className = 'pill-badge focus';
+              focusBadge.textContent = '\u2605 Focus';
+              badges.appendChild(focusBadge);
+            }
+
+            const cadenceBadge = document.createElement('span');
+            cadenceBadge.className = 'pill-badge';
+            cadenceBadge.textContent = cell.Cadence || 'Weekly';
+
+            const pctBadge = document.createElement('span');
+            pctBadge.className = 'pill-badge';
+            pctBadge.textContent = clampPercent(cell.Progress_Pct) + '%';
+
+            badges.appendChild(cadenceBadge);
+            badges.appendChild(pctBadge);
+
+            const titleEl = document.createElement('div');
+            titleEl.className = 'action-card-title';
+            titleEl.textContent = cell.Title ? cell.Title : ('Untitled Action (' + cell.Cell_ID + ')');
+
+            info.appendChild(badges);
+            info.appendChild(titleEl);
+
+            if (cell.Target_Metric) {
+              const metricEl = document.createElement('div');
+              metricEl.className = 'action-card-metric';
+              metricEl.textContent = cell.Target_Metric;
+              info.appendChild(metricEl);
+            }
+
+            if (cell.Trigger_Cue || cell.Next_Micro_Step) {
+              const metaBox = document.createElement('div');
+              metaBox.className = 'action-card-meta';
+              if (cell.Trigger_Cue) {
+                const cueRow = document.createElement('div');
+                const cueLabel = document.createElement('strong');
+                cueLabel.textContent = 'Cue: ';
+                cueRow.appendChild(cueLabel);
+                cueRow.appendChild(document.createTextNode(cell.Trigger_Cue));
+                metaBox.appendChild(cueRow);
+              }
+              if (cell.Next_Micro_Step) {
+                const stepRow = document.createElement('div');
+                const stepLabel = document.createElement('strong');
+                stepLabel.textContent = 'First step: ';
+                stepRow.appendChild(stepLabel);
+                stepRow.appendChild(document.createTextNode(cell.Next_Micro_Step));
+                metaBox.appendChild(stepRow);
+              }
+              info.appendChild(metaBox);
+            }
+
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'btn-secondary';
+            editBtn.textContent = 'Edit';
+            editBtn.addEventListener('click', function() { openEditorDrawer(cell); });
+
+            top.appendChild(info);
+            top.appendChild(editBtn);
+            card.appendChild(top);
+
+            if (lastLog) {
+              const meta = document.createElement('div');
+              meta.className = 'checkin-meta';
+              meta.textContent = 'Last check-in: ' + formatTimestamp(lastLog.Timestamp) +
+                (lastLog.Check_In_Note ? ' — "' + lastLog.Check_In_Note + '"' : '');
+              card.appendChild(meta);
+            }
+
+            const form = document.createElement('form');
+            form.className = 'checkin-form';
+            const row = document.createElement('div');
+            row.className = 'checkin-row';
+
+            const statusSelect = document.createElement('select');
+            statusSelect.className = 'checkin-select';
+            statusSelect.setAttribute('aria-label', 'Status update for ' + (cell.Title || cell.Cell_ID));
+            ['Active', 'Completed', 'Paused', 'Not Started'].forEach(function(optVal) {
+              const opt = document.createElement('option');
+              opt.value = optVal;
+              opt.textContent = optVal;
+              if (optVal === cell.Status) opt.selected = true;
+              statusSelect.appendChild(opt);
+            });
+
+            const noteInput = document.createElement('input');
+            noteInput.type = 'text';
+            noteInput.className = 'checkin-note';
+            noteInput.placeholder = 'Quick win, progress, or blocker...';
+            noteInput.setAttribute('aria-label', 'Check-in note for ' + (cell.Title || cell.Cell_ID));
+
+            const submitBtn = document.createElement('button');
+            submitBtn.type = 'submit';
+            submitBtn.className = 'btn-primary';
+            submitBtn.textContent = 'Log Check-In';
+
+            form.addEventListener('submit', function(ev) {
+              ev.preventDefault();
+              const nextStatus = statusSelect.value;
+              const note = noteInput.value.trim();
+
+              submitBtn.disabled = true;
+              submitBtn.textContent = 'Logging...';
+
+              callApi(
+                'logActionCheckIn',
+                [cell.Cell_ID, nextStatus, note],
+                function(response) {
+                  submitBtn.disabled = false;
+                  submitBtn.textContent = 'Log Check-In';
+                  if (!response || !response.success) {
+                    showToast((response && response.message) || 'Failed to log check-in.', 'error');
+                    return;
+                  }
+                  if (response.data && response.data.logEntry) {
+                    state.progressLog.unshift(response.data.logEntry);
+                  }
+                  applyLocalStatusUpdate(cell.Cell_ID, nextStatus, response.data && response.data.updatedAt);
+                  noteInput.value = '';
+                  showToast('Check-in logged for ' + (cell.Title || cell.Cell_ID) + '.', 'success');
+                  renderCurrentView();
+                },
+                function(err) {
+                  submitBtn.disabled = false;
+                  submitBtn.textContent = 'Log Check-In';
+                  showToast((err && err.message) || 'Error logging check-in.', 'error');
+                }
+              );
+            });
+
+            row.appendChild(statusSelect);
+            row.appendChild(noteInput);
+            row.appendChild(submitBtn);
+            form.appendChild(row);
+            card.appendChild(form);
+
+            el.reviewList.appendChild(card);
+          });
+        }
+
+        el.recentLogList.innerHTML = '';
+        if (state.progressLog.length === 0) {
+          const emptyLog = document.createElement('div');
+          emptyLog.className = 'empty-state';
+          emptyLog.textContent = 'No check-ins logged yet.';
+          el.recentLogList.appendChild(emptyLog);
+        } else {
+          state.progressLog.slice(0, 15).forEach(function(entry) {
+            const item = document.createElement('div');
+            item.className = 'log-item';
+
+            const head = document.createElement('div');
+            head.className = 'log-item-head';
+
+            const targetCell = findCellById(entry.Cell_ID);
+            const nameSpan = document.createElement('strong');
+            nameSpan.textContent = (targetCell && targetCell.Title) ? targetCell.Title : entry.Cell_ID;
+
+            const rightWrap = document.createElement('span');
+            rightWrap.className = 'log-item-time';
+            rightWrap.textContent = (entry.Status_Update ? entry.Status_Update + ' · ' : '') + formatTimestamp(entry.Timestamp);
+
+            head.appendChild(nameSpan);
+            head.appendChild(rightWrap);
+            item.appendChild(head);
+
+            if (entry.Check_In_Note) {
+              const noteEl = document.createElement('div');
+              noteEl.className = 'log-item-note';
+              noteEl.textContent = entry.Check_In_Note;
+              item.appendChild(noteEl);
+            }
+
+            el.recentLogList.appendChild(item);
+          });
+        }
+      }
+
+      function applyLocalStatusUpdate(cellId, newStatus, updatedAt) {
+        for (let i = 0; i <= 8; i++) {
+          const list = state.grids[i] || [];
+          list.forEach(function(cell) {
+            if (cell.Cell_ID === cellId) {
+              if (newStatus) cell.Status = newStatus;
+              if (updatedAt) cell.Updated_At = updatedAt;
+            }
+          });
+        }
+      }
+
+      function applyLocalCellUpdates(cellId, updates, parentPillar) {
+        for (let i = 0; i <= 8; i++) {
+          const list = state.grids[i] || [];
+          list.forEach(function(cell) {
+            if (cell.Cell_ID === cellId) {
+              Object.keys(updates).forEach(function(k) {
+                cell[k] = updates[k];
+              });
+              cell.Updated_At = new Date().toISOString();
+            }
+            if (parentPillar && cell.Cell_ID === parentPillar.Cell_ID && cell.Role === 'PILLAR') {
+              cell.Progress_Pct = clampPercent(parentPillar.Progress_Pct);
+              cell.Updated_At = parentPillar.Updated_At || new Date().toISOString();
+            }
+          });
+        }
+      }
+
+      function updateTitleCounter() {
+        const len = el.editTitle.value.length;
+        el.titleCounter.textContent = len + ' / 35';
+        el.titleCounter.style.color = len > 35 ? '#b45309' : '';
+      }
+
+      function resetCalendarPanel() {
+        el.calendarSchedulerPanel.classList.add('hidden');
+        el.btnToggleCalendar.setAttribute('aria-expanded', 'false');
+        el.calStartInput.value = getDefaultCalendarDateTime();
+        el.calRepeatWeekly.checked = false;
+        el.btnScheduleCalendar.disabled = false;
+        el.btnScheduleCalendar.textContent = 'Schedule (30 min)';
+      }
+
+      function openEditorDrawer(cell) {
+        state.editingCell = cell;
+        const isPillar = cell.Role === 'PILLAR';
+        const roleLabel = cell.Role === 'MAIN_GOAL' ? 'Main Goal' : (isPillar ? 'Pillar' : 'Action');
+
+        el.drawerBadge.textContent = roleLabel + ' · ' + cell.Cell_ID;
+        el.drawerTitle.textContent = 'Edit ' + roleLabel;
+
+        el.editTitle.value = cell.Title || '';
+        updateTitleCounter();
+        el.editMetric.value = cell.Target_Metric || '';
+        el.editCadence.value = cell.Cadence || 'Weekly';
+        el.editStatus.value = cell.Status || 'Not Started';
+        el.editActiveFocus.checked = Boolean(cell.Active_Focus);
+        el.editTriggerCue.value = cell.Trigger_Cue || '';
+        el.editNextMicroStep.value = cell.Next_Micro_Step || '';
+
+        const pct = clampPercent(cell.Progress_Pct);
+        el.editProgressRange.value = String(pct);
+        el.editProgressNum.value = String(pct);
+        el.editProgressRange.disabled = isPillar;
+        el.editProgressNum.disabled = isPillar;
+        el.progressHelper.textContent = isPillar
+          ? 'Auto-calculated from this pillar\u2019s 8 surrounding actions.'
+          : 'Drag slider or enter 0\u2013100.';
+
+        el.editNotes.value = cell.Notes || '';
+        el.btnSendTask.disabled = false;
+        el.btnSendTask.textContent = 'Send to Tasks';
+        resetCalendarPanel();
+
+        if (isPillar) {
+          const targetIdx = Number(String(cell.Cell_ID).replace('P', ''));
+          if (targetIdx >= 1 && targetIdx <= 8 && state.activeGridIndex !== targetIdx) {
+            el.drawerViewSubgrid.classList.remove('hidden');
+            el.drawerViewSubgrid.onclick = function() {
+              closeEditorDrawer();
+              openGrid(targetIdx);
+            };
+          } else {
+            el.drawerViewSubgrid.classList.add('hidden');
+          }
+        } else {
+          el.drawerViewSubgrid.classList.add('hidden');
+        }
+
+        el.drawer.classList.add('open');
+        el.drawer.setAttribute('aria-hidden', 'false');
+        const isMobileOrTouch = window.matchMedia('(max-width: 767px)').matches ||
+          window.matchMedia('(pointer: coarse)').matches;
+        if (!isMobileOrTouch) {
+          setTimeout(function() { el.editTitle.focus(); }, 180);
+        }
+      }
+
+      function closeEditorDrawer() {
+        if (state.isSaving) return;
+        el.drawer.classList.remove('open');
+        el.drawer.setAttribute('aria-hidden', 'true');
+        state.editingCell = null;
+      }
+
+      function handleSaveCell(ev) {
+        ev.preventDefault();
+        if (!state.editingCell || state.isSaving) return;
+
+        const cell = state.editingCell;
+        const isPillar = cell.Role === 'PILLAR';
+        const updates = {
+          Title: el.editTitle.value.trim(),
+          Target_Metric: el.editMetric.value.trim(),
+          Cadence: el.editCadence.value,
+          Status: el.editStatus.value,
+          Active_Focus: Boolean(el.editActiveFocus.checked),
+          Trigger_Cue: el.editTriggerCue.value.trim(),
+          Next_Micro_Step: el.editNextMicroStep.value.trim(),
+          Notes: el.editNotes.value.trim()
+        };
+
+        if (!isPillar) {
+          updates.Progress_Pct = clampPercent(el.editProgressNum.value);
+        }
+
+        state.isSaving = true;
+        el.drawerSave.disabled = true;
+        el.drawerSave.textContent = 'Saving...';
+
+        callApi(
+          'updateCell',
+          [cell.Cell_ID, updates],
+          function(response) {
+            state.isSaving = false;
+            el.drawerSave.disabled = false;
+            el.drawerSave.textContent = 'Save Changes';
+
+            if (!response || !response.success) {
+              showToast((response && response.message) || 'Failed to save changes.', 'error');
+              return;
+            }
+
+            const parentPillar = response.data && response.data.parentPillar ? response.data.parentPillar : null;
+            applyLocalCellUpdates(cell.Cell_ID, updates, parentPillar);
+            closeEditorDrawer();
+            renderCurrentView();
+            showToast(response.message || 'Saved changes.', 'success');
+          },
+          function(err) {
+            state.isSaving = false;
+            el.drawerSave.disabled = false;
+            el.drawerSave.textContent = 'Save Changes';
+            showToast((err && err.message) || 'Error saving cell.', 'error');
+          }
+        );
+      }
+
+      function handleSendToTasks() {
+        if (!state.editingCell) return;
+        const cell = state.editingCell;
+        const title = el.editTitle.value.trim() || cell.Title || cell.Cell_ID;
+        const nextMicroStep = el.editNextMicroStep.value.trim();
+        const notes = el.editNotes.value.trim();
+
+        el.btnSendTask.disabled = true;
+        el.btnSendTask.textContent = 'Sending...';
+
+        callApi(
+          'createTaskFromCell',
+          [cell.Cell_ID, title, nextMicroStep, notes],
+          function(response) {
+            el.btnSendTask.disabled = false;
+            el.btnSendTask.textContent = 'Send to Tasks';
+
+            if (!response || !response.success) {
+              showToast((response && response.message) || 'Failed to add task.', 'error');
+              return;
+            }
+
+            showToast(response.message || 'Added to Google Tasks.', 'success');
+            state.agendaLoaded = false;
+            if (state.view !== 'review' && state.activeFilter === 'Active Focus') {
+              loadTodayAgenda(true);
+            }
+          },
+          function(err) {
+            el.btnSendTask.disabled = false;
+            el.btnSendTask.textContent = 'Send to Tasks';
+            showToast((err && err.message) || 'Error adding task to Google Tasks.', 'error');
+          }
+        );
+      }
+
+      function handleToggleCalendarPanel() {
+        const isHidden = el.calendarSchedulerPanel.classList.contains('hidden');
+        el.calendarSchedulerPanel.classList.toggle('hidden', !isHidden);
+        el.btnToggleCalendar.setAttribute('aria-expanded', String(isHidden));
+        if (isHidden && !el.calStartInput.value) {
+          el.calStartInput.value = getDefaultCalendarDateTime();
+        }
+      }
+
+      function handleScheduleCalendar() {
+        if (!state.editingCell) return;
+        const cell = state.editingCell;
+        const title = el.editTitle.value.trim() || cell.Title || cell.Cell_ID;
+        const notes = el.editNotes.value.trim();
+        const rawDate = el.calStartInput.value;
+        const parsedDate = rawDate ? new Date(rawDate) : null;
+        if (rawDate && isNaN(parsedDate.getTime())) {
+          showToast('Please choose a valid date and time.', 'error');
+          return;
+        }
+        const startIso = parsedDate ? parsedDate.toISOString() : '';
+        const makeWeekly = Boolean(el.calRepeatWeekly.checked);
+
+        el.btnScheduleCalendar.disabled = true;
+        el.btnScheduleCalendar.textContent = 'Scheduling...';
+
+        callApi(
+          'createCalendarEventFromCell',
+          [cell.Cell_ID, title, notes, startIso, makeWeekly],
+          function(response) {
+            el.btnScheduleCalendar.disabled = false;
+            el.btnScheduleCalendar.textContent = 'Schedule (30 min)';
+
+            if (!response || !response.success) {
+              showToast((response && response.message) || 'Failed to schedule event.', 'error');
+              return;
+            }
+
+            showToast(response.message || 'Scheduled Calendar event.', 'success');
+            resetCalendarPanel();
+            state.agendaLoaded = false;
+            if (state.view !== 'review' && state.activeFilter === 'Active Focus') {
+              loadTodayAgenda(true);
+            }
+          },
+          function(err) {
+            el.btnScheduleCalendar.disabled = false;
+            el.btnScheduleCalendar.textContent = 'Schedule (30 min)';
+            showToast((err && err.message) || 'Error creating Calendar event.', 'error');
+          }
+        );
+      }
+
+      // Passcode form handler
+      el.authForm.addEventListener('submit', function(ev) {
+        ev.preventDefault();
+        const entered = el.authPasscode.value.trim();
+        if (!entered) return;
+        localStorage.setItem(PASSCODE_STORAGE_KEY, entered);
+        el.authPasscode.value = '';
+        hideAuthOverlay();
+        loadBoardData();
+      });
+
+      el.btnChangePasscode.addEventListener('click', function() {
+        localStorage.removeItem(PASSCODE_STORAGE_KEY);
+        el.errorState.classList.add('hidden');
+        showAuthOverlay('');
+      });
+
+      // Event bindings
+      el.btnFocus.addEventListener('click', function() { setView('focus'); });
+      el.btnOverview.addEventListener('click', function() { setView('overview'); });
+      el.btnCalendar.addEventListener('click', function() { setView('calendar'); });
+      el.btnReview.addEventListener('click', function() { setView('review'); });
+      el.btnBackCenter.addEventListener('click', function() { openGrid(0); });
+      el.btnClearFilter.addEventListener('click', function() { setFilter('All'); });
+      el.btnRetry.addEventListener('click', loadBoardData);
+      el.btnRefreshAgenda.addEventListener('click', function() { loadTodayAgenda(true); });
+      el.btnCalPrev.addEventListener('click', function() { changeCalendarWeek(-1); });
+      el.btnCalToday.addEventListener('click', jumpCalendarToToday);
+      el.btnCalNext.addEventListener('click', function() { changeCalendarWeek(1); });
+
+      el.filtersBar.querySelectorAll('.filter-pill').forEach(function(pill) {
+        pill.addEventListener('click', function() {
+          setFilter(pill.getAttribute('data-filter'));
+        });
+      });
+
+      el.drawerClose.addEventListener('click', closeEditorDrawer);
+      el.drawerCancel.addEventListener('click', closeEditorDrawer);
+      el.drawer.addEventListener('click', function(ev) {
+        if (ev.target === el.drawer) closeEditorDrawer();
+      });
+      el.editorForm.addEventListener('submit', handleSaveCell);
+
+      el.btnSendTask.addEventListener('click', handleSendToTasks);
+      el.btnToggleCalendar.addEventListener('click', handleToggleCalendarPanel);
+      el.btnCancelCalendar.addEventListener('click', resetCalendarPanel);
+      el.btnScheduleCalendar.addEventListener('click', handleScheduleCalendar);
+
+      el.editTitle.addEventListener('input', updateTitleCounter);
+      el.editProgressRange.addEventListener('input', function() {
+        el.editProgressNum.value = el.editProgressRange.value;
+      });
+      el.editProgressNum.addEventListener('input', function() {
+        el.editProgressRange.value = String(clampPercent(el.editProgressNum.value));
+      });
+
+      document.addEventListener('keydown', function(ev) {
+        if (ev.key === 'Escape' && el.drawer.classList.contains('open')) {
+          closeEditorDrawer();
+        }
+      });
+
+      // Register service worker for PWA installability
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('./sw.js').catch(function() {});
+        });
+      }
+
+      // Initial load
+      loadBoardData();
+    })();
+  </script>
+</body>
+</html>
