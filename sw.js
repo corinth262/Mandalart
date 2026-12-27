@@ -1,5 +1,4 @@
-Javascript
-const CACHE_NAME = 'mandalart-2027-v1';
+const CACHE_NAME = 'mandalart-2027-v2';
 const APP_SHELL = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', function(event) {
@@ -41,4 +40,20 @@ self.addEventListener('fetch', function(event) {
         return caches.match(event.request);
       })
   );
+});
+
+// --- Push Notification Handlers ---
+self.addEventListener('push', function(event) {
+  event.waitUntil(
+    self.registration.showNotification('Mandalart Update', {
+      body: 'You have a new update in your Mandalart app.',
+      icon: './icon.svg',
+      data: { url: 'https://corinth262.github.io/Mandalart/' },
+    })
+  );
+});
+
+self.addEventListener('notificationclick', function(event) {
+  event.notification.close();
+  event.waitUntil(clients.openWindow(event.notification.data.url));
 });
