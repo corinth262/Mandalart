@@ -2667,6 +2667,26 @@
         const metricText = String(cell.Target_Metric || '').toLowerCase();
         const combinedText = cueText + ' ' + metricText;
         const isDaily = cell.Cadence === 'Daily';
+        // Check in-app Schedule_JSON saved from the Sheet
+  if (cell.Schedule_JSON) {
+    try {
+      const sched = typeof cell.Schedule_JSON === 'string'
+        ? JSON.parse(cell.Schedule_JSON)
+        : cell.Schedule_JSON;
+      if (sched && sched.startIso) {
+        const startDate = new Date(sched.startIso);
+        if (!isNaN(startDate.getTime())) {
+          if (sched.makeWeekly) {
+            if (dow === startDate.getDay() && startOfLocalDay(date) >= startOfLocalDay(startDate)) {
+              return 'scheduled';
+            }
+          } else if (isSameDay(startDate, date)) {
+            return 'scheduled';
+          }
+        }
+      }
+    } catch (e) {}
+  }
 
         const hasWeekdayRange = /\b(m\s*[–-]\s*f|mon\s*[–-]\s*fri|weekdays?)\b/i.test(combinedText);
         if (hasWeekdayRange) {
@@ -3621,27 +3641,51 @@
           card.appendChild(metricEl);
         }
 
-        if (cell.Trigger_Cue || cell.Next_Micro_Step) {
-          const metaBox = document.createElement('div');
-          metaBox.className = 'action-card-meta';
-          if (cell.Trigger_Cue) {
-            const cueRow = document.createElement('div');
-            const cueLabel = document.createElement('strong');
-            cueLabel.textContent = 'Cue: ';
-            cueRow.appendChild(cueLabel);
-            cueRow.appendChild(document.createTextNode(cell.Trigger_Cue));
-            metaBox.appendChild(cueRow);
-          }
-          if (cell.Next_Micro_Step) {
-            const stepRow = document.createElement('div');
-            const stepLabel = document.createElement('strong');
-            stepLabel.textContent = 'First step: ';
-            stepRow.appendChild(stepLabel);
-            stepRow.appendChild(document.createTextNode(cell.Next_Micro_Step));
-            metaBox.appendChild(stepRow);
-          }
-          card.appendChild(metaBox);
+        let schedTimeLabel = '';
+  if (cell.Schedule_JSON) {
+    try {
+      const sched = typeof cell.Schedule_JSON === 'string'
+        ? JSON.parse(cell.Schedule_JSON)
+        : cell.Schedule_JSON;
+      if (sched && sched.startIso) {
+        const d = new Date(sched.startIso);
+        if (!isNaN(d.getTime())) {
+          schedTimeLabel = d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+            + (sched.makeWeekly ? ' (weekly)' : '');
         }
+      }
+    } catch (e) {}
+  }
+
+  if (schedTimeLabel || cell.Trigger_Cue || cell.Next_Micro_Step) {
+    const metaBox = document.createElement('div');
+    metaBox.className = 'action-card-meta';
+    if (schedTimeLabel) {
+      const schedRow = document.createElement('div');
+      const schedLabel = document.createElement('strong');
+      schedLabel.textContent = 'Scheduled: ';
+      schedRow.appendChild(schedLabel);
+      schedRow.appendChild(document.createTextNode(schedTimeLabel));
+      metaBox.appendChild(schedRow);
+    }
+    if (cell.Trigger_Cue) {
+      const cueRow = document.createElement('div');
+      const cueLabel = document.createElement('strong');
+      cueLabel.textContent = 'Cue: ';
+      cueRow.appendChild(cueLabel);
+      cueRow.appendChild(document.createTextNode(cell.Trigger_Cue));
+      metaBox.appendChild(cueRow);
+    }
+    if (cell.Next_Micro_Step) {
+      const stepRow = document.createElement('div');
+      const stepLabel = document.createElement('strong');
+      stepLabel.textContent = 'First step: ';
+      stepRow.appendChild(stepLabel);
+      stepRow.appendChild(document.createTextNode(cell.Next_Micro_Step));
+      metaBox.appendChild(stepRow);
+    }
+    card.appendChild(metaBox);
+  }
 
         card.addEventListener('click', function() { openEditorDrawer(cell); });
         card.addEventListener('keydown', function(ev) {
@@ -4470,12 +4514,15 @@
               return;
             }
 
-            showToast(response.message || 'Scheduled Calendar event.', 'success');
-            resetCalendarPanel();
-            state.agendaLoaded = false;
-            if (state.view !== 'review' && state.activeFilter === 'Active Focus') {
-              loadTodayAgenda(true);
-            }
+            // Update the in-app Schedule_JSON immediately so Calendar refreshes without a reload
+    const updatedSched = (response.data && response.data.updatedSchedule)
+      ? response.data.updatedSchedule
+      : JSON.stringify({ startIso: startIso, makeWeekly: makeWeekly });
+    applyLocalCellUpdates(cell.Cell_ID, { Schedule_JSON: updatedSched }, null);
+
+    showToast(response.message || 'Saved in-app schedule.', 'success');
+    resetCalendarPanel();
+    renderCurrentView();
           },
           function(err) {
             el.btnScheduleCalendar.disabled = false;
