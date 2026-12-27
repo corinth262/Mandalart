@@ -4428,5 +4428,29 @@
       loadBoardData();
     })();
   </script>
+  <button onclick="enableMandalartPush()">Enable Notifications</button>
+
+<script>
+async function enableMandalartPush() {
+  try {
+    const reg = await navigator.serviceWorker.register("/Mandalart/sw.js");
+    await navigator.serviceWorker.ready;
+
+    const sub = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: "BFGA-oElg4APIe1fLFQtz7f7Gjx2nkErIu7zqRNOzEkb3nQWS9hLrE0l2vP_J7xoaAjhdVCc8rSoM5POd4BZ2Bk",
+    });
+
+    await fetch("YOUR_APPS_SCRIPT_WEB_APP_URL", {
+      method: "POST",
+      body: JSON.stringify({ action: "savePushSub", subscription: sub }),
+    });
+
+    alert("Push notifications enabled!");
+  } catch (err) {
+    alert("Could not enable notifications: " + err.message);
+  }
+}
+</script>
 </body>
 </html>
