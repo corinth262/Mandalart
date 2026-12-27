@@ -1063,6 +1063,56 @@
       letter-spacing: 0.04em;
       color: var(--text-secondary);
     }
+    /* Swipeable Calendar Tabs & Track */
+.cal-swipe-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  background: var(--bg-subtle);
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border-light);
+}
+.cal-swipe-tab {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 7px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+.cal-swipe-tab.active {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+}
+.cal-swipe-viewport {
+  overflow: hidden;
+  width: 100%;
+  touch-action: pan-y;
+}
+.cal-swipe-track {
+  display: flex;
+  width: 200%;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cal-swipe-pane {
+  width: 50%;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 1px;
+}
 
     .action-card.is-done-today {
       opacity: 0.78;
@@ -2371,6 +2421,7 @@
         activeFilter: 'All',
         calendarWeekStart: getStartOfWeek(todayStart),
         selectedDate: new Date(todayStart.getTime()),
+        calendarTab: 'scheduled',
         editingCell: null,
         isSaving: false,
         agendaLoaded: false,
@@ -3281,73 +3332,152 @@
       }
 
       function renderCalendarDayDetails(date) {
-        const info = getActionsForDate(date);
-        const dateLabel = date.toLocaleDateString(undefined, {
-          weekday: 'long',
-          month: 'short',
-          day: 'numeric'
-        });
+  const info = getActionsForDate(date);
+  const dateLabel = date.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+  el.calSelectedTitle.textContent = info.isToday ? ('Today \u00b7 ' + dateLabel) : dateLabel;
+  el.calSelectedSubtitle.textContent = info.isToday
+    ? 'Swipe left or right to switch between Scheduled and Daily actions.'
+    : 'Actions matching this day. Swipe left or right to switch tabs.';
+  el.calSelectedCount.textContent = info.remainingCount + ' To Do';
+  el.calSelectedActions.innerHTML = '';
 
-        el.calSelectedTitle.textContent = info.isToday ? ('Today \u00b7 ' + dateLabel) : dateLabel;
-        el.calSelectedSubtitle.textContent = info.isToday
-          ? 'Check off Done Today to log a check-in, or tap any card to edit.'
-          : 'Actions matching this day. Checking Done Today logs a check-in for today.';
-        el.calSelectedCount.textContent = info.remainingCount + ' To Do';
+  if (info.totalCount === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.textContent = 'No Mandalart actions are scheduled for this day.';
+    el.calSelectedActions.appendChild(empty);
+    return;
+  }
 
-        el.calSelectedActions.innerHTML = '';
+  const todayLoggedIds = getLoggedIdsForDate(startOfLocalDay(new Date()));
+  const scheduledTotal = info.scheduled.length + info.focus.length;
 
-        if (info.totalCount === 0) {
-          const empty = document.createElement('div');
-          empty.className = 'empty-state';
-          empty.textContent = 'No Mandalart actions are scheduled for this day.';
-          el.calSelectedActions.appendChild(empty);
-          return;
-        }
+  // Build Tab Bar
+  const tabBar = document.createElement('div');
+  tabBar.className = 'cal-swipe-tabs';
+  tabBar.setAttribute('role', 'tablist');
 
-        const groups = [
-          { title: 'Scheduled for This Day', items: info.scheduled },
-          { title: 'Daily Habits', items: info.daily },
-          { title: 'Active Focus & In Progress', items: info.focus }
-        ];
+  const btnScheduled = document.createElement('button');
+  btnScheduled.type = 'button';
+  btnScheduled.className = 'cal-swipe-tab';
+  btnScheduled.innerHTML = '<span>Scheduled</span><span class="filter-count">' + scheduledTotal + '</span>';
 
-        groups.forEach(function(group) {
-          if (group.items.length === 0) return;
+  const btnDaily = document.createElement('button');
+  btnDaily.type = 'button';
+  btnDaily.className = 'cal-swipe-tab';
+  btnDaily.innerHTML = '<span>Daily</span><span class="filter-count">' + info.daily.length + '</span>';
 
-          const wrap = document.createElement('div');
-          wrap.className = 'calendar-group';
+  tabBar.appendChild(btnScheduled);
+  tabBar.appendChild(btnDaily);
+  el.calSelectedActions.appendChild(tabBar);
 
-          const header = document.createElement('div');
-          header.className = 'calendar-group-header';
+  // Build Swipeable Viewport & Track
+  const viewport = document.createElement('div');
+  viewport.className = 'cal-swipe-viewport';
 
-          const title = document.createElement('span');
-          title.className = 'calendar-group-title';
-          title.textContent = group.title;
+  const track = document.createElement('div');
+  track.className = 'cal-swipe-track';
 
-          const badge = document.createElement('span');
-          badge.className = 'pill-badge';
-          badge.textContent = String(group.items.length);
+  const scheduledPane = document.createElement('div');
+  scheduledPane.className = 'cal-swipe-pane';
 
-          header.appendChild(title);
-          header.appendChild(badge);
-          wrap.appendChild(header);
+  const dailyPane = document.createElement('div');
+  dailyPane.className = 'cal-swipe-pane';
 
-          const list = document.createElement('div');
-          list.className = 'action-list';
+  function appendGroup(pane, titleText, items) {
+    if (items.length === 0) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'calendar-group';
+    const header = document.createElement('div');
+    header.className = 'calendar-group-header';
+    const title = document.createElement('span');
+    title.className = 'calendar-group-title';
+    title.textContent = titleText;
+    const badge = document.createElement('span');
+    badge.className = 'pill-badge';
+    badge.textContent = String(items.length);
+    header.appendChild(title);
+    header.appendChild(badge);
+    wrap.appendChild(header);
 
-          const todayLoggedIds = getLoggedIdsForDate(startOfLocalDay(new Date()));
-          group.items.forEach(function(cell) {
-            list.appendChild(createCalendarActionCard(
-              cell,
-              Boolean(info.loggedIds[cell.Cell_ID]),
-              Boolean(todayLoggedIds[cell.Cell_ID]),
-              info.isToday
-            ));
-          });
+    const list = document.createElement('div');
+    list.className = 'action-list';
+    items.forEach(function(cell) {
+      list.appendChild(createCalendarActionCard(
+        cell,
+        Boolean(info.loggedIds[cell.Cell_ID]),
+        Boolean(todayLoggedIds[cell.Cell_ID]),
+        info.isToday
+      ));
+    });
+    wrap.appendChild(list);
+    pane.appendChild(wrap);
+  }
 
-          wrap.appendChild(list);
-          el.calSelectedActions.appendChild(wrap);
-        });
-      }
+  // Populate Scheduled Pane
+  if (scheduledTotal === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.textContent = 'No scheduled or focus items for this day.';
+    scheduledPane.appendChild(empty);
+  } else {
+    appendGroup(scheduledPane, 'Scheduled for This Day', info.scheduled);
+    appendGroup(scheduledPane, 'Active Focus & In Progress', info.focus);
+  }
+
+  // Populate Daily Pane
+  if (info.daily.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.textContent = 'No standard daily habits found.';
+    dailyPane.appendChild(empty);
+  } else {
+    appendGroup(dailyPane, 'Daily Habits', info.daily);
+  }
+
+  track.appendChild(scheduledPane);
+  track.appendChild(dailyPane);
+  viewport.appendChild(track);
+  el.calSelectedActions.appendChild(viewport);
+
+  function setTab(tab) {
+    state.calendarTab = tab;
+    const isDaily = tab === 'daily';
+    btnScheduled.classList.toggle('active', !isDaily);
+    btnDaily.classList.toggle('active', isDaily);
+    btnScheduled.setAttribute('aria-selected', String(!isDaily));
+    btnDaily.setAttribute('aria-selected', String(isDaily));
+    track.style.transform = isDaily ? 'translateX(-50%)' : 'translateX(0%)';
+  }
+
+  btnScheduled.addEventListener('click', function() { setTab('scheduled'); });
+  btnDaily.addEventListener('click', function() { setTab('daily'); });
+
+  // Touch Swipe Handling
+  let startX = 0;
+  let startY = 0;
+  viewport.addEventListener('touchstart', function(ev) {
+    if (!ev.touches || ev.touches.length !== 1) return;
+    startX = ev.touches[0].clientX;
+    startY = ev.touches[0].clientY;
+  }, { passive: true });
+
+  viewport.addEventListener('touchend', function(ev) {
+    if (!ev.changedTouches || ev.changedTouches.length !== 1) return;
+    const dx = ev.changedTouches[0].clientX - startX;
+    const dy = ev.changedTouches[0].clientY - startY;
+    // Ignore mostly-vertical scrolls or tiny taps
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+    if (dx < 0) setTab('daily');
+    else setTab('scheduled');
+  }, { passive: true });
+
+  // Auto-switch to Daily if this date has no scheduled/focus items
+  const defaultTab = scheduledTotal === 0 ? 'daily' : (state.calendarTab || 'scheduled');
+  setTab(defaultTab);
+});
+
+        
 
       function createCalendarActionCard(cell, doneOnSelectedDate, doneToday, isToday) {
         const pillarId = String(cell.Cell_ID).split('-')[0];
