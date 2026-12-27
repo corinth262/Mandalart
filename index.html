@@ -2472,7 +2472,7 @@
       }
 
       function callApi(action, args, onSuccess, onFailure) {
-        if (!API_URL || API_URL === 'INSERT_WEB_APP_EXEC_URL_HERE') {
+        if (!API_URL || API_URL === 'https://script.google.com/macros/s/AKfycbwxaFh-yZR8sUqrttb_EQyeI9i9cPP9dFy8n0OrAx6LXX7fTzLpW8RQRZKJiULNmzBj_A/exec') {
           const cfgErr = new Error('Update API_URL in index.html with your deployed Apps Script Web App exec URL.');
           if (onFailure) onFailure(cfgErr);
           return;
