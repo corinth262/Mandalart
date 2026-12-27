@@ -4441,7 +4441,7 @@ async function enableMandalartPush() {
       applicationServerKey: "BFGA-oElg4APIe1fLFQtz7f7Gjx2nkErIu7zqRNOzEkb3nQWS9hLrE0l2vP_J7xoaAjhdVCc8rSoM5POd4BZ2Bk",
     });
 
-    await fetch("YOUR_APPS_SCRIPT_WEB_APP_URL", {
+    await fetch("https://script.google.com/macros/s/AKfycbwxaFh-yZR8sUqrttb_EQyeI9i9cPP9dFy8n0OrAx6LXX7fTzLpW8RQRZKJiULNmzBj_A/exec", {
       method: "POST",
       body: JSON.stringify({ action: "savePushSub", subscription: sub }),
     });
